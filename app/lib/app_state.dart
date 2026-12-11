@@ -2557,10 +2557,10 @@ class AppState extends ChangeNotifier {
     final wsUuid = c.workspaceUuid;
     if (wsUuid != null) {
       for (final w in workspaces) {
-        if (w.uuid == wsUuid) return T.parseHex(w.color);
+        if (w.uuid == wsUuid) return T.wsColor(w.color);
       }
     }
-    return T.parseHex(c.color);
+    return T.wsColor(c.color);
   }
 
   Color colorForEvent(CalendarEvent e) {
@@ -3859,7 +3859,7 @@ class AppState extends ChangeNotifier {
   /// drift apart and a project reads as part of the workspace it is in.
   Color colorOf(Workspace w) {
     final parent = w.isProject ? workspaceByUuid(w.parentUuid) : null;
-    return T.parseHex((parent ?? w).color);
+    return T.wsColor((parent ?? w).color);
   }
 }
 

@@ -293,12 +293,14 @@ void main() {
   });
 
   group('theme', () {
-    test('complementary colour stays vivid even for a pale input', () {
-      // A washed-out workspace colour must still yield an alarm colour that
-      // reads - that is the whole job of the side-thought bar.
-      final c = T.complementary(const Color(0xFFE0E0E0));
-      final hsl = HSLColor.fromColor(c);
-      expect(hsl.saturation, greaterThan(0.8));
+    test('a stored colour from any palette draws as one of the eight', () {
+      // The old vivid red, an old muted mint, a grey.
+      expect(T.wsColor('#ff6c6c'), T.workspaceColors[3]);
+      expect(T.wsColor('#83c0a0'), T.workspaceColors[1]);
+      expect(T.wsColor('#e0e0e0'), T.workspaceColors.last);
+      for (final c in T.workspaceColors) {
+        expect(T.wsColor(T.toHex(c)), c);
+      }
     });
 
     test('hex round-trips', () {
@@ -994,7 +996,7 @@ void main() {
           (w) =>
               w is Container &&
               w.decoration is BoxDecoration &&
-              (w.decoration as BoxDecoration).color == T.danger,
+              (w.decoration as BoxDecoration).color == T.flagged,
         ),
         findsOneWidget,
       );

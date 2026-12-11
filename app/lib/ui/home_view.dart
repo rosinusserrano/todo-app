@@ -145,9 +145,12 @@ class _SquareState extends State<_Square> {
   @override
   Widget build(BuildContext context) {
     final w = widget.workspace;
-    final base = T.parseHex(w.color);
-    final fill = _hovered ? Color.lerp(base, Colors.white, 0.08)! : base;
-    final ink = T.inkOn(base);
+    final base = T.wsColor(w.color);
+    // A deep tone of the workspace, its name in the colour itself: the
+    // squares say which is which without being the loudest thing on the
+    // screen - that is the overdue mark's job.
+    final fill = Color.lerp(T.bgSolid, base, _hovered ? 0.2 : 0.13)!;
+    const ink = T.text;
     final open = widget.openCounts[w.uuid] ?? 0;
     final shown = widget.projects.take(kHomeProjectLines).toList();
     final more = widget.projects.length - shown.length;
@@ -178,30 +181,19 @@ class _SquareState extends State<_Square> {
                     w.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: T.fontDisplay,
-                      fontSize: T.fsTitle,
-                      fontWeight: T.wMedium,
-                      color: ink,
-                      height: 1.15,
-                    ),
+                    style: T.headline(color: base),
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  open == 0 ? 'Nothing open' : '$open open',
-                  style: TextStyle(
-                    fontSize: T.fsMeta,
-                    color: ink.withValues(alpha: 0.75),
-                  ),
-                ),
+                const SizedBox(height: T.s1),
+                if (open > 0) Text('$open open', style: T.number()),
                 if (widget.overdue > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
                     child: OverdueMark(
                       count: widget.overdue,
                       label: true,
-                      ink: ink,
+                      ink: T.warn,
                     ),
                   ),
                 const Spacer(),
@@ -225,10 +217,7 @@ class _SquareState extends State<_Square> {
                           padding: const EdgeInsets.only(top: 2, left: T.s1),
                           child: Text(
                             '+$more more',
-                            style: TextStyle(
-                              fontSize: T.fsMeta,
-                              color: ink.withValues(alpha: 0.75),
-                            ),
+                            style: T.number(),
                           ),
                         ),
                     ],
@@ -274,7 +263,7 @@ class _ProjectLine extends StatelessWidget {
               Icon(
                 Icons.subdirectory_arrow_right_rounded,
                 size: 12,
-                color: ink,
+                color: T.muted,
               ),
               const SizedBox(width: T.s1),
               if (overdue > 0) ...[
@@ -292,11 +281,7 @@ class _ProjectLine extends StatelessWidget {
               if (open > 0)
                 Text(
                   '$open',
-                  style: TextStyle(
-                    fontFamily: T.fontDisplay,
-                    fontSize: T.fsLabel,
-                    color: ink.withValues(alpha: 0.75),
-                  ),
+                  style: T.number(),
                 ),
             ],
           ),

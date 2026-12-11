@@ -56,6 +56,12 @@ void main() {
         expect(hsl(tint).saturation, lessThan(hsl(T.bg).saturation));
         continue;
       }
+      // The window is a warm ink, so a sand workspace is already on its hue
+      // and can only say itself by warming it further.
+      if (hueGap(ws, T.bg) < 15) {
+        expect(hsl(tint).saturation, greaterThan(hsl(T.bg).saturation));
+        continue;
+      }
       expect(
         hueGap(tint, T.bg),
         greaterThan(5),

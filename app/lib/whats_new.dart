@@ -456,7 +456,6 @@ class _Note extends StatelessWidget {
           Text(
             note.title,
             style: const TextStyle(
-              fontFamily: T.fontDisplay,
               fontSize: T.fsBody,
               fontWeight: T.wMedium,
               color: T.text,

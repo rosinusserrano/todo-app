@@ -105,7 +105,7 @@ void main() {
       final cal = s.calendars.firstWhere((c) => c.isWorkspaceCalendar);
       // The calendar row still holds the old name; the display name does not.
       expect(s.calendarName(cal), 'Renamed');
-      expect(s.calendarColor(cal), T.parseHex('#ff6c6c'));
+      expect(s.calendarColor(cal), T.wsColor('#ff6c6c'));
 
       await s.store.close();
     });

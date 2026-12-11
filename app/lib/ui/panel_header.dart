@@ -70,9 +70,9 @@ class PanelHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: T.fsTitle,
-              fontFamily: T.fontDisplay,
+              fontFamily: T.fontSerif,
               color: color,
-              fontWeight: T.wMedium,
+              fontWeight: T.wNormal,
               height: 1.2,
             ),
           ),
@@ -83,7 +83,7 @@ class PanelHeader extends StatelessWidget {
             '$count',
             style: const TextStyle(
               fontSize: T.fsTitle,
-              fontFamily: T.fontDisplay,
+              fontFamily: T.fontMono,
               color: T.muted,
               fontWeight: T.wNormal,
               height: 1.2,

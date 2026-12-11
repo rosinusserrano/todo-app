@@ -365,9 +365,9 @@ class _CollectionsViewState extends State<CollectionsView> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: T.fsMenu,
-                        fontFamily: T.fontDisplay,
-                        fontWeight: T.wMedium,
+                        fontSize: T.fsHead,
+                        fontFamily: T.fontSerif,
+                        fontWeight: T.wNormal,
                         color: T.text,
                       ),
                     ),
@@ -391,7 +391,7 @@ class _CollectionsViewState extends State<CollectionsView> {
                 '$count',
                 style: const TextStyle(
                   fontSize: T.fsMenu,
-                  fontFamily: T.fontDisplay,
+                  fontFamily: T.fontMono,
                   color: T.muted,
                 ),
               ),

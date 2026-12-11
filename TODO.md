@@ -29,6 +29,17 @@ small-to-large. Design for 45-47 and 54 is in `ROADMAP.md` under *Capture
 should be fast*. Dropped from the shelf: "remove concentration sounds" (Marco:
 keep them). Already shipped: "double click TODO WIDGET edits task" (43).
 
+### 84. Redesign: "ink"  `[~]`
+
+Asked 2026-12-11: Co-note's look, more modern colours, new fonts and
+spacing, no explanation text; loud only for overdue, stale and many
+thoughts. Branch `redesign`, tried on the dev site first.
+
+- [x] **84.1** Tokens, fonts, palette (`theme.dart`, `T.wsColor`), the
+      alarms as edges, home, thought rows, explanatory text removed.
+- [ ] **84.2** Marco tries it on the dev site; adjust; merge to main and
+      deploy with a `ReleaseNote`.
+
 ### 83. The overdue list, the Home row, copying thoughts  `[x]`
 
 Asked 2026-11-28.

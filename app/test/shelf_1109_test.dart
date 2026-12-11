@@ -208,7 +208,7 @@ void main() {
       expect(find.text(work.name), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(find.text('4 open'), findsOneWidget);
-      expect(find.text('Nothing open'), findsOneWidget);
+      expect(find.text('0 open'), findsNothing);
       expect(find.text('Launch'), findsOneWidget);
       expect(tester.takeException(), isNull);
 

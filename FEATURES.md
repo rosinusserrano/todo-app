@@ -1737,6 +1737,15 @@ reminders are both there now**, queued for 0.18.0.
 ## Changelog
 
 - **0.29.0** — *(in progress)*
+  - **Redesign: "ink"** (2026-12-11): Co-note's look in the dark - a warm
+    near-black window, Bricolage Grotesque for text, Instrument Serif for
+    names and titles, DM Mono for numbers; one lime accent (the ＋, what is
+    on, the now line) and vermilion only for overdue, stale and a full
+    thought pile, drawn as an edge rather than a fill. Workspace colours
+    are one calmer palette (old colours map onto it); home's squares are
+    dark with the name in the colour, and its overdue strip is the loud
+    thing. Thought rows show their buttons on hover on a desktop. The
+    explanatory lines are gone from Settings, the add card and empty views.
   - **The overdue list** (2026-11-28): every overdue task across workspaces,
     from home's strip or the Home row's submenu (`ui/overdue_view.dart`,
     `AppState.overdueTasks` / `showOverdue`). The Home row gains Settings at

@@ -205,7 +205,7 @@ class _SubscribeFormState extends State<_SubscribeForm> {
   }
 
   Color get _accent {
-    if (_target == _newCalendar) return T.parseHex(_color);
+    if (_target == _newCalendar) return T.wsColor(_color);
     final c = _s.calendarsByUuid[_target];
     return c == null ? T.accent : _s.calendarColor(c);
   }

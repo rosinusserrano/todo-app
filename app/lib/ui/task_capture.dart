@@ -312,7 +312,7 @@ class _TaskCaptureState extends State<TaskCapture>
   Color _colorOf(KeywordSpan span) {
     if (span.kind == KeywordKind.workspace) {
       final w = _workspaceById(span.workspaceUuid);
-      if (w != null) return T.parseHex(w.color);
+      if (w != null) return T.wsColor(w.color);
     }
     return T.accent;
   }
@@ -538,7 +538,7 @@ class _TaskCaptureState extends State<TaskCapture>
 
   Widget _pill(KeywordSpan span, Offset at) {
     final w = _workspaceById(span.workspaceUuid);
-    final color = w == null ? T.accent : T.parseHex(w.color);
+    final color = w == null ? T.accent : T.wsColor(w.color);
     return Positioned(
       left: math.max(0, at.dx),
       top: at.dy + 2,
@@ -662,7 +662,7 @@ class _TaskCaptureState extends State<TaskCapture>
               children: [
                 // A project sits under its workspace, one step in.
                 if (w.isProject) const SizedBox(width: T.s4),
-                _Dot(T.parseHex(w.color)),
+                _Dot(T.wsColor(w.color)),
                 const SizedBox(width: T.s2),
                 Expanded(
                   child: Text(
@@ -728,7 +728,7 @@ class _TaskCaptureState extends State<TaskCapture>
 
   Widget _card(double t) {
     final here = _workspaceById(widget.hereUuid);
-    final hereColor = here == null ? T.accent : T.parseHex(here.color);
+    final hereColor = here == null ? T.accent : T.wsColor(here.color);
     final fill = Color.lerp(
       T.surface,
       Color.lerp(T.bgSolid, hereColor, 0.12)!,
@@ -740,9 +740,12 @@ class _TaskCaptureState extends State<TaskCapture>
 
     return Material(
       color: fill,
-      elevation: 8 * t,
-      shadowColor: Colors.black,
-      borderRadius: BorderRadius.circular(T.radius),
+      elevation: 6 * t,
+      shadowColor: Colors.black54,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(T.radius),
+        side: BorderSide(color: T.text.withValues(alpha: 0.08 * t)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.lerp(
@@ -793,8 +796,7 @@ class _TaskCaptureState extends State<TaskCapture>
       // The display face: on the card the title is the thing being named,
       // and it is set the way a view's name is. Grows with the flight.
       style: TextStyle(
-        fontFamily: T.fontDisplay,
-        fontSize: lerpDouble(T.fsBody, T.fsTitle, t),
+        fontSize: lerpDouble(T.fsBody, T.fsHead, t),
         color: T.text,
       ),
       decoration: const InputDecoration(
@@ -849,8 +851,6 @@ class _TaskCaptureState extends State<TaskCapture>
     final empty = widget.controller.text.trim().isEmpty;
     final note = _addedTo != null
         ? 'Added to $_addedTo'
-        : empty
-        ? 'A #workspace, a day or a time in the title sets it'
         : null;
 
     return Padding(
@@ -885,7 +885,7 @@ class _TaskCaptureState extends State<TaskCapture>
     final wsUuid = _workspace ?? p.workspaceUuid;
     final target = _target;
     final wsFromWord = _workspace == null && p.workspaceUuid != null;
-    final wsColor = target == null ? hereColor : T.parseHex(target.color);
+    final wsColor = target == null ? hereColor : T.wsColor(target.color);
     final size = widget.layout.touch ? 36.0 : 30.0;
 
     // The settings wrap rather than squeeze: "tomorrow 09:30" ellipsed to
@@ -1197,7 +1197,7 @@ class _ShortcutSheetState extends State<_ShortcutSheet> {
   @override
   Widget build(BuildContext context) {
     final touch = widget.layout.touch;
-    final accent = T.parseHex(widget.workspace.color);
+    final accent = T.wsColor(widget.workspace.color);
     final problem = _problem;
     // Said once something has been typed, or Save was pressed on nothing:
     // "Type a shortcut" under an empty field the moment it opens is a scold.

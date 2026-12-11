@@ -329,8 +329,8 @@ class _ShoppingListViewState extends State<ShoppingListView> {
             controller: _name,
             style: const TextStyle(
               fontSize: T.fsTitle,
-              fontFamily: T.fontDisplay,
-              fontWeight: T.wMedium,
+              fontFamily: T.fontSerif,
+              fontWeight: T.wNormal,
               color: T.text,
             ),
             decoration: const InputDecoration(
@@ -346,8 +346,8 @@ class _ShoppingListViewState extends State<ShoppingListView> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: T.fsTitle,
-              fontFamily: T.fontDisplay,
-              fontWeight: T.wMedium,
+              fontFamily: T.fontSerif,
+              fontWeight: T.wNormal,
               color: T.text,
             ),
           );
@@ -550,7 +550,7 @@ class _SectionHeader extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
           fontSize: T.fsLabel,
-          fontFamily: T.fontDisplay,
+          fontFamily: T.fontMono,
           fontWeight: T.wMedium,
           color: T.muted,
         ),
@@ -677,7 +677,6 @@ class _EditItems extends StatelessWidget {
                 controller: controllerFor(item),
                 style: const TextStyle(
                   fontSize: T.fsMenu,
-                  fontFamily: T.fontDisplay,
                   fontWeight: T.wMedium,
                   color: T.text,
                 ),
@@ -1059,8 +1058,8 @@ class _Rung2 extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: T.fsTitle,
-                  fontFamily: T.fontDisplay,
-                  fontWeight: T.wMedium,
+                  fontFamily: T.fontSerif,
+                  fontWeight: T.wNormal,
                   color: T.text,
                 ),
               ),

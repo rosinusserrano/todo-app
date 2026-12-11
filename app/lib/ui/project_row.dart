@@ -124,9 +124,9 @@ class _ProjectRowState extends State<ProjectRow> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: T.fontDisplay,
-                          fontSize: T.fsMenu,
-                          fontWeight: T.wMedium,
+                          fontFamily: T.fontSerif,
+                          fontSize: T.fsHead,
+                          fontWeight: T.wNormal,
                           color: T.text,
                           height: 1.25,
                         ),
@@ -140,7 +140,7 @@ class _ProjectRowState extends State<ProjectRow> {
                     Text(
                       n == 0 ? 'empty' : '$n open',
                       style: const TextStyle(
-                        fontFamily: T.fontDisplay,
+                        fontFamily: T.fontMono,
                         fontSize: T.fsMeta,
                         color: T.muted,
                       ),

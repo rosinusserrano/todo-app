@@ -455,12 +455,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
             style: TextStyle(fontSize: T.fsLabel),
           ),
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Opens your browser. Your account is created the first time you '
-          'sign in.',
-          style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.35),
-        ),
       ],
     );
   }
@@ -597,7 +591,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                     edge.label,
                     style: TextStyle(
                       fontSize: T.fsLabel,
-                      fontFamily: T.fontDisplay,
                       fontWeight: on ? T.wMedium : T.wNormal,
                       color: on ? T.inkOn(fill) : T.text,
                     ),
@@ -650,12 +643,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
           Switch(value: widget.codeKeys, onChanged: onChanged),
         ],
       ),
-      const Text(
-        'Ctrl+D selects the next match to edit them all at once; Alt+↑/↓ '
-        'moves a line, Shift+Alt+↑/↓ copies it, Ctrl+Shift+K deletes it, '
-        'Ctrl+L selects it.',
-        style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
-      ),
     ],
   );
 
@@ -683,21 +670,13 @@ class _SettingsSheetState extends State<SettingsSheet> {
             widget.onDockEdge != null ||
             widget.onCodeKeys != null)
           const SizedBox(height: T.s3),
-        Text(switch (config?.mode) {
-          'oidc' =>
-            'This server signs you in with your own account. '
-                'Nobody has to issue you anything.',
-          'token' =>
-            'Enter the token the server printed. Everything stays '
-                'on your own hardware.',
-          // Before Connect has been pressed there is nothing to say about a
-          // server we have not spoken to yet, so this describes the step in
-          // front of them rather than guessing at the one after it.
-          _ =>
-            'Sync keeps your devices in step through a server you run. '
-                'Enter its address to see how it wants you to sign in.',
-        }, style: const TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4)),
-        const SizedBox(height: 14),
+        if (config?.mode == 'token') ...[
+          const Text(
+            'The token the server printed.',
+            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
+          ),
+          const SizedBox(height: 14),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -803,11 +782,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Syncs automatically every minute and shortly after each change.',
-          style: TextStyle(fontSize: T.fsMeta, color: T.muted),
-        ),
 
         // Any account, once a sync has answered who it is: before that there is
         // no server known to take the request.
@@ -825,11 +799,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 child: const Text('Manage'),
               ),
             ],
-          ),
-          const Text(
-            'Let scripts on other machines send you notifications, thoughts '
-            'and todos.',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
           ),
         ],
 
@@ -853,11 +822,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 child: const Text('Manage'),
               ),
             ],
-          ),
-          Text(
-            'You are an admin of this server. Give someone their own account '
-            'and token — signed in as ${sync.identity?.label ?? 'you'}.',
-            style: const TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
           ),
         ],
 
@@ -884,11 +848,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
               Switch(value: _launchAtStartup, onChanged: _setStartup),
             ],
           ),
-          const Text(
-            'Opens the widget when you sign in. It also lives in the tray, '
-            'so it can be hidden without being closed.',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
-          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -903,10 +862,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 child: const Text('Open'),
               ),
             ],
-          ),
-          const Text(
-            'Who has been syncing, how often and how much, day by day.',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
           ),
         ],
       ],

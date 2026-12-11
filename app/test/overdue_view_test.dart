@@ -178,8 +178,8 @@ void main() {
     expect(find.text('Nothing overdue'), findsOneWidget);
 
     await tester.pumpWidget(home(const {'w': 2, 'p': 1}));
-    expect(find.text('3 overdue tasks'), findsOneWidget);
-    await tester.tap(find.text('3 overdue tasks'));
+    expect(find.text('3'), findsOneWidget);
+    await tester.tap(find.text('overdue'));
     expect(opened, 1);
     // The squares' marks blink for ever: stop before the test ends.
     await tester.pumpWidget(const SizedBox());

@@ -2365,11 +2365,11 @@ class _NowLine extends StatelessWidget {
           width: 5,
           height: 5,
           decoration: const BoxDecoration(
-            color: T.danger,
+            color: T.accent,
             shape: BoxShape.circle,
           ),
         ),
-        Expanded(child: Container(height: 1.5, color: T.danger)),
+        Expanded(child: Container(height: 1.5, color: T.accent)),
       ],
     );
   }

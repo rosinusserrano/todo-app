@@ -812,24 +812,6 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
 
   Color _fillOf(DockSegment seg, {required bool open}) {
     var fill = seg.fill;
-    if (seg.pressure > 0) {
-      final hot = ThoughtPulse.intensityOf(seg.pressure);
-      final glow = ThoughtPulse.pulsingAt(seg.pressure)
-          ? Curves.easeInOut.transform(_pulse.controller.value)
-          : 0.0;
-      fill = Color.lerp(
-        fill,
-        T.complementary(T.thoughts),
-        hot * (0.35 + glow * 0.25),
-      )!;
-    }
-    if (seg.alert) {
-      fill = Color.lerp(
-        fill,
-        T.warn,
-        0.15 + 0.5 * Curves.easeInOut.transform(_blink.value),
-      )!;
-    }
     // Dimmed fades the block, not its label: something else owns the screen,
     // so this one steps back - but it is still a door and still has to read.
     if (seg.dimmed) fill = Color.lerp(fill, T.bgSolid, 0.55)!;
@@ -837,9 +819,41 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
     return fill;
   }
 
+  /// How loud a segment's alarm edge is, 0 for none: the thought pile's
+  /// pressure and the overdue blink. Said in [T.warn] on the edge facing the
+  /// content rather than mixed into the fill, which turned every colour it
+  /// touched to mud.
+  double _alarmOf(DockSegment seg) {
+    var a = 0.0;
+    if (seg.pressure > 0) {
+      final hot = ThoughtPulse.intensityOf(seg.pressure);
+      final glow = ThoughtPulse.pulsingAt(seg.pressure)
+          ? Curves.easeInOut.transform(_pulse.controller.value)
+          : 0.0;
+      a = hot * (0.45 + 0.55 * glow);
+    }
+    if (seg.alert) {
+      a = math.max(a, 0.25 + 0.75 * Curves.easeInOut.transform(_blink.value));
+    }
+    return a;
+  }
+
+  Widget _alarmEdge(double a) {
+    const w = 3.0;
+    final bar = IgnorePointer(
+      child: ColoredBox(color: T.warn.withValues(alpha: a)),
+    );
+    return switch (widget.edge) {
+      DockEdge.left => Positioned(top: 0, bottom: 0, right: 0, width: w, child: bar),
+      DockEdge.top => Positioned(left: 0, right: 0, bottom: 0, height: w, child: bar),
+      DockEdge.bottom => Positioned(left: 0, right: 0, top: 0, height: w, child: bar),
+    };
+  }
+
   Widget _segment(DockSegment seg, {required bool open}) {
     final fill = _fillOf(seg, open: open);
     final ink = seg.dimmed ? T.inkOn(fill).withValues(alpha: 0.75) : seg.ink;
+    final alarm = _alarmOf(seg);
 
     return Semantics(
       button: true,
@@ -878,7 +892,6 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: T.fsLabel,
-                              fontFamily: T.fontDisplay,
                               fontWeight: T.wMedium,
                               color: ink,
                             ),
@@ -889,6 +902,7 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            if (alarm > 0) _alarmEdge(alarm),
             if (seg.badge != null)
               Positioned(
                 top: _vertical ? null : T.s1,
@@ -911,9 +925,9 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
                         '${seg.count}',
                         style: TextStyle(
                           fontSize: T.fsMeta,
-                          fontFamily: T.fontDisplay,
+                          fontFamily: T.fontMono,
                           fontWeight: T.wMedium,
-                          color: ink.withValues(alpha: 0.75),
+                          color: alarm > 0.4 ? T.warn : ink.withValues(alpha: 0.75),
                         ),
                       ),
                     if (seg.count > 0 && seg.dot) const SizedBox(width: 3),
@@ -1316,7 +1330,6 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: T.fsMenu,
-                            fontFamily: T.fontDisplay,
                             fontWeight: item.current || hovered
                                 ? T.wMedium
                                 : T.wNormal,
@@ -1330,7 +1343,7 @@ class DockState extends State<Dock> with TickerProviderStateMixin {
                           '${item.count}',
                           style: TextStyle(
                             fontSize: T.fsLabel,
-                            fontFamily: T.fontDisplay,
+                            fontFamily: T.fontMono,
                             color: ink.withValues(alpha: 0.7),
                           ),
                         ),

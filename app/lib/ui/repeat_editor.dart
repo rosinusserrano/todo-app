@@ -430,22 +430,9 @@ class _RepeatSheetState extends State<_RepeatSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'The title and notes can name the date this one is for:',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
-          ),
-          const SizedBox(height: 4),
           Text(
-            taskVariables.map((v) => '\$(${v.name})').join('  '),
-            style: const TextStyle(fontSize: T.fsMeta, color: T.text),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'e.g. "Send working hours for \$(month)". Offsets work too: '
-            '\$(month-1) is the month before. Each occurrence is written out '
-            'once, against its own due date, so what is in History stays what '
-            'it said.',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
+            '${taskVariables.map((v) => '\$(${v.name})').join('  ')}  \$(month-1)',
+            style: T.number(color: T.text),
           ),
         ],
       ),

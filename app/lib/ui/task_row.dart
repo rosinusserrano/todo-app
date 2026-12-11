@@ -656,7 +656,7 @@ class _TaskRowState extends State<TaskRow> with TickerProviderStateMixin {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _staleFill(Container(
+              _staleFill(due: due, Container(
                 key: _rowKey,
                 // No gap between rows and no box around one: the rule below says
                 // where a row ends (see list_rule.dart). Taller padding instead, so
@@ -678,7 +678,7 @@ class _TaskRowState extends State<TaskRow> with TickerProviderStateMixin {
                       : _blink != null
                       ? null
                       : due
-                      ? T.warn.withValues(alpha: 0.14)
+                      ? T.warn.withValues(alpha: 0.07)
                       : widget.task.inProgress
                       ? widget.accent.withValues(alpha: 0.16)
                       : high
@@ -777,18 +777,41 @@ class _TaskRowState extends State<TaskRow> with TickerProviderStateMixin {
 
   /// The blinking warn fill under a stale row. Always the same widget, so a
   /// row turning stale (or being selected) never changes the tree's shape.
-  Widget _staleFill(Widget row) => AnimatedBuilder(
+  ///
+  /// Overdue and stale both put a [T.warn] edge down the row's leading side;
+  /// a stale one blinks it. The fill stays faint: a list where most rows are
+  /// overdue was one vermilion slab, which said nothing about any of them.
+  Widget _staleFill(Widget row, {required bool due}) => AnimatedBuilder(
     animation: _blink ?? kAlwaysDismissedAnimation,
     child: row,
     builder: (context, child) {
       final b = _blink;
-      if (b == null) return child!;
-      final t = Curves.easeInOut.transform(b.value);
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: T.warn.withValues(alpha: 0.06 + 0.22 * t),
-        ),
-        child: child,
+      final t = b == null ? 1.0 : Curves.easeInOut.transform(b.value);
+      final on = b != null || (due && !widget.selected);
+      return Stack(
+        children: [
+          b == null
+              ? child!
+              : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: T.warn.withValues(alpha: 0.05 * t),
+                  ),
+                  child: child,
+                ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            child: IgnorePointer(
+              child: ColoredBox(
+                color: on
+                    ? T.warn.withValues(alpha: 0.25 + 0.75 * t)
+                    : const Color(0x00000000),
+              ),
+            ),
+          ),
+        ],
       );
     },
   );
@@ -876,7 +899,7 @@ class _StateMarks extends StatelessWidget {
                 staleAge!,
                 style: const TextStyle(
                   fontSize: T.fsMeta,
-                  fontFamily: T.fontDisplay,
+                  fontFamily: T.fontMono,
                   color: T.warn,
                 ),
               ),

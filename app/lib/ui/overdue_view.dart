@@ -72,9 +72,7 @@ class OverdueView extends StatelessWidget {
               ? const Padding(
                   padding: EdgeInsets.fromLTRB(T.s4, T.s2, T.s4, T.s4),
                   child: Text(
-                    'Nothing overdue. A task lands here when its reminder '
-                    'has gone off, or when it has sat on a list longer than '
-                    "that workspace's automatic overdue.",
+                    'Nothing overdue.',
                     style: TextStyle(
                       fontSize: T.fsLabel,
                       color: T.muted,
@@ -152,9 +150,9 @@ class _Heading extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: T.fontDisplay,
-                      fontSize: T.fsBody,
-                      fontWeight: T.wMedium,
+                      fontFamily: T.fontSerif,
+                      fontSize: T.fsHead,
+                      fontWeight: T.wNormal,
                       color: T.text,
                     ),
                   ),
@@ -163,7 +161,7 @@ class _Heading extends StatelessWidget {
                 Text(
                   '$count',
                   style: const TextStyle(
-                    fontFamily: T.fontDisplay,
+                    fontFamily: T.fontMono,
                     fontSize: T.fsBody,
                     color: T.muted,
                   ),
@@ -196,11 +194,12 @@ class OverdueStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final any = count > 0;
+    final ink = any ? T.inkOn(T.warn) : T.muted;
     return Semantics(
       button: true,
       label: any ? '$count overdue' : 'Nothing overdue',
       child: Material(
-        color: any ? T.warn.withValues(alpha: 0.16) : T.surface,
+        color: any ? T.warn : T.surface,
         borderRadius: BorderRadius.circular(T.radius),
         child: InkWell(
           onTap: onOpen,
@@ -208,33 +207,29 @@ class OverdueStrip extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: T.s3,
-              vertical: T.s2,
+              vertical: T.s3,
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
-                  any ? Icons.warning_amber_rounded : Icons.check_rounded,
-                  size: 18,
-                  color: any ? T.warn : T.muted,
-                ),
-                const SizedBox(width: T.s2),
+                if (any) ...[
+                  Text(
+                    '$count',
+                    style: T.headline(size: T.fsTitle, color: ink),
+                  ),
+                  const SizedBox(width: T.s2),
+                ],
                 Expanded(
                   child: Text(
-                    any
-                        ? '$count overdue ${count == 1 ? 'task' : 'tasks'}'
-                        : 'Nothing overdue',
+                    any ? 'overdue' : 'Nothing overdue',
                     style: TextStyle(
                       fontSize: T.fsBody,
                       fontWeight: any ? T.wMedium : T.wNormal,
-                      color: any ? T.text : T.muted,
+                      color: ink,
                     ),
                   ),
                 ),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 16,
-                  color: any ? T.text : T.muted,
-                ),
+                Icon(Icons.arrow_forward_rounded, size: 18, color: ink),
               ],
             ),
           ),

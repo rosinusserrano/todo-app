@@ -2893,7 +2893,7 @@ class _WidgetShellState extends State<WidgetShell>
             for (final w in s.workspaces)
               DockItem(
                 label: w.name,
-                fill: T.parseHex(w.color),
+                fill: T.wsColor(w.color),
                 current: w.uuid == current?.uuid,
                 overdue: s.overdueOf(w.uuid),
                 onChoose: () => _dockToWorkspace(w),
@@ -3005,8 +3005,10 @@ class _WidgetShellState extends State<WidgetShell>
           label: '',
           semanticLabel: 'Quick add',
           extent: 56,
-          fill: Color.lerp(T.bgSolid, T.text, 0.16)!,
-          ink: T.text,
+          // The one lime block on screen: writing something down is the
+          // primary act, and lime is what Co-note uses for "this one".
+          fill: T.accent,
+          ink: T.inkOn(T.accent),
           onClick: _jumpToAddTask,
           items: [
             DockItem(
@@ -3777,7 +3779,7 @@ class _WidgetShellState extends State<WidgetShell>
       initialText: r.title,
       initialPriority: r.priority,
       initialRemindAt: r.remindAt,
-      accent: target == null ? s.workspaceColor : T.parseHex(target.color),
+      accent: target == null ? s.workspaceColor : T.wsColor(target.color),
     );
     if (draft == null || !mounted) return false;
     _closeAdd();

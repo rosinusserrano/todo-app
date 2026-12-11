@@ -1842,25 +1842,33 @@ frameless (`TitleBarStyle.hidden`), transparent, always-on-top, acrylic.
   second click starting a second teardown. The player stop in there is bounded
   by a timeout on purpose — a hung stop must not be why the app cannot quit.
 - **Design tokens live in `theme.dart` (`T.*`) and nothing may pick its own
-  number.** One radius (`T.radius`), one spacing scale (`T.s1`-`T.s5`), four
-  type sizes (`T.fsBody`/`fsLabel`/`fsMeta`/`fsMenu`) plus `T.fsTitle` for a
-  view's name and nothing else, and two weights. Two faces: the platform one
-  for body text and `T.fontDisplay` (Space Grotesk, bundled in
-  `assets/fonts`, Regular and Medium only) for what names things - view
-  titles, counts, the dock, group titles - and `T.fontMono` (Space Mono,
-  Regular) for Markdown being written and code spans. Text on a solid colour is
-  `T.inkOn(fill)`, a deep shade of the fill's hue, never black. There
-  were six radii and six sizes inside a 4.5-point range before 0.27.0, which is
-  what "too standard productivity app" turned out to mean. Two escapes exist
-  and both are documented at the token: `T.wStrong` for **content** emphasis
-  (Markdown's `**bold**` has to look bold; the rule is about the widget's own
-  labels) and `T.fsGrid` for text laid *into* the calendar, where a box is
-  sized by duration or column count rather than by its contents - a 15-minute
-  block at the default hour height is 14px tall, and `fsMeta` in it is an
-  overflow the test suite catches. Colour is likewise one job per token:
-  `danger` is destructive **only**, `warn` is attention that costs nothing (an
-  overdue reminder, a retrying sync), `flagged` is the priority bar. Durations
-  that used to be duplicated between CSS and JS have exactly one copy each.
+  number.** The look is "ink", the dark sibling of Co-note's paper & ink
+  (Marco, 2026-12-11): warm near-black window, chalk text (`T.text`), one
+  highlighter lime (`T.accent`) for what is *on* - the selected thing, the ＋,
+  the now line - and vermilion (`T.warn`) for the only things allowed to
+  shout: an overdue reminder, a stale task, a pile of thoughts. Keep it off
+  everything else or it stops meaning anything. Alarms are an **edge**, not a
+  fill: the dock's `_alarmEdge`, the row's leading bar in `_staleFill` - mixing
+  vermilion into a coloured fill turned it to mud. One radius (`T.radius`),
+  one spacing scale (`T.s1`-`T.s5`), type sizes `T.fsBody`/`fsLabel`/`fsMeta`/
+  `fsMenu`, `T.fsHead` for a name inside a view and `T.fsTitle` for the view's
+  own name. Three bundled faces, one job each, as in Co-note: `T.fontFamily`
+  (Bricolage Grotesque) for what you read and press, `T.fontSerif`
+  (Instrument Serif, `T.headline()`) for names and headlines and never below
+  `fsMenu`, `T.fontMono` (DM Mono, `T.number()`) for counts, ages, times and
+  Markdown being written. Bricolage ships as Fontsource's *latin* statics, so
+  anything outside Latin-1 falls back to the platform face. **Workspace and
+  calendar colours are drawn through `T.wsColor(hex)`**, never `parseHex`: it
+  snaps any stored hex - every palette this app has had - to the nearest of
+  the eight in `T.workspaceColors` (one lightness, one chroma), so nothing
+  migrates. Text on a solid colour is `T.inkOn(fill)`, a deep shade of the
+  fill's hue, never black. Two escapes exist and both are documented at the
+  token: `T.wStrong` for **content** emphasis and `T.fsGrid` for text laid
+  *into* the calendar. `danger` is destructive **only**, `flagged` (amber) is
+  the priority bar. **No explanatory text** (Marco, 2026-12-11): he is the
+  user and knows the app - no hint lines under settings, no "how this works"
+  paragraphs, no help line in the add card. Errors, confirmations of
+  something destructive and one-time setup steps stay.
 - `UiScale` draws the whole widget larger on phones rather than forking every
   padding per platform. Keep it that way — a second set of mobile sizes would
   drift from the desktop one literal at a time. Two things about it are

@@ -182,8 +182,7 @@ class _Block extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(T.s2, T.s2, T.s2, 2),
               child: Text(
-                'Nothing planned into this block. Plan todos into it from the '
-                'calendar.',
+                'Nothing planned.',
                 style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.35),
               ),
             )

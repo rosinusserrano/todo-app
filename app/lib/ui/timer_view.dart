@@ -269,7 +269,7 @@ class _TimerViewState extends State<TimerView> {
         Text(
           formatClock(c.remaining(now)),
           style: TextStyle(
-            fontFamily: T.fontDisplay,
+            fontFamily: T.fontMono,
             fontSize: T.fsReadout,
             fontWeight: T.wMedium,
             color: c.paused ? T.muted : T.text,
@@ -327,9 +327,9 @@ class _TimerViewState extends State<TimerView> {
         const Text(
           "Time's up",
           style: TextStyle(
-            fontFamily: T.fontDisplay,
+            fontFamily: T.fontSerif,
             fontSize: T.fsTitle,
-            fontWeight: T.wMedium,
+            fontWeight: T.wNormal,
             color: T.warn,
           ),
         ),
@@ -534,7 +534,7 @@ class _CountdownBadgeState extends State<CountdownBadge> {
           up ? 'up' : formatShort(c.remaining(now)),
           style: TextStyle(
             fontSize: T.fsMeta,
-            fontFamily: T.fontDisplay,
+            fontFamily: T.fontMono,
             fontWeight: T.wMedium,
             color: color,
             fontFeatures: const [FontFeature.tabularFigures()],

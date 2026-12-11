@@ -125,7 +125,7 @@ class _ServerTrafficViewState extends State<ServerTrafficView> {
                 const Text(
                   'PEOPLE',
                   style: TextStyle(
-                    fontFamily: T.fontDisplay,
+                    fontFamily: T.fontMono,
                     fontSize: T.fsMeta,
                     letterSpacing: 1.2,
                     color: T.muted,
@@ -270,7 +270,7 @@ class _ServerTrafficViewState extends State<ServerTrafficView> {
               Text(
                 _count(c.requests),
                 style: const TextStyle(
-                  fontFamily: T.fontDisplay,
+                  fontFamily: T.fontMono,
                   fontSize: T.fsBody,
                   color: T.text,
                 ),
@@ -338,9 +338,9 @@ class _Stat extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontFamily: T.fontDisplay,
+            fontFamily: T.fontSerif,
             fontSize: T.fsTitle,
-            fontWeight: T.wMedium,
+            fontWeight: T.wNormal,
             color: T.text,
             height: 1.1,
           ),

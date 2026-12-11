@@ -293,7 +293,7 @@ class _MovePickerState extends State<_MovePicker> {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: T.parseHex(_colorOf(w)),
+                  color: T.wsColor(_colorOf(w)),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -525,7 +525,7 @@ Future<String?> showWorkspacePicker(
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: T.parseHex(
+                      color: T.wsColor(
                         w.isProject
                             ? targets
                                       .where((p) => p.uuid == w.parentUuid)

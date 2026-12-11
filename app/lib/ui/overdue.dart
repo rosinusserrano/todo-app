@@ -90,7 +90,7 @@ class _OverdueMarkState extends State<OverdueMark>
             Text(
               widget.label ? '${widget.count} overdue' : '${widget.count}',
               style: TextStyle(
-                fontFamily: T.fontDisplay,
+                fontFamily: T.fontMono,
                 fontSize: T.fsMeta,
                 fontWeight: T.wMedium,
                 color: ink,

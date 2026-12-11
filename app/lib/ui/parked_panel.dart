@@ -380,7 +380,7 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final due = group.isReviewDue();
-    final tint = due ? T.complementary(accent) : accent;
+    final tint = due ? T.warn : accent;
 
     // The whole group, collapsed or not, is the target. Aiming at a group's
     // *contents* would mean an empty or closed shelf had nothing to hit, and
@@ -432,11 +432,11 @@ class _Group extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: T.fsMenu,
-                      fontFamily: T.fontDisplay,
+                      fontSize: T.fsHead,
+                      fontFamily: T.fontSerif,
                       height: 1.25,
                       color: due ? tint : T.text,
-                      fontWeight: T.wMedium,
+                      fontWeight: T.wNormal,
                     ),
                   ),
                 ),

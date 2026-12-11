@@ -184,7 +184,7 @@ class ThoughtFooterState extends State<ThoughtFooter>
   Widget build(BuildContext context) {
     if (_silent) return const SizedBox.shrink();
 
-    final alarm = T.complementary(widget.accent);
+    final alarm = T.warn;
 
     return AnimatedBuilder(
       animation: Listenable.merge([_pulse.controller, _shake]),
@@ -709,6 +709,11 @@ class _ThoughtTile extends StatefulWidget {
 class _ThoughtTileState extends State<_ThoughtTile> {
   Timer? _clickWindow;
 
+  /// Under a pointer the buttons show only while the mouse is on the row,
+  /// laid over its end, so the words get the whole width the rest of the
+  /// time.
+  bool _hovered = false;
+
   /// Non-null while the words are being rewritten.
   TextEditingController? _editing;
   late final _editFocus = FocusNode(
@@ -826,9 +831,54 @@ class _ThoughtTileState extends State<_ThoughtTile> {
     final size = layout.actionIcon;
     final remindAt = thought.remindAtTime;
     final due = thought.isDue();
+    final touch = layout.touch;
+    final buttons = <Widget>[
+      _ThoughtButton(
+        icon: Icons.arrow_upward_rounded,
+        tooltip: 'Turn into a task here',
+        size: size,
+        side: layout.tapTarget,
+        onTap: onPromote,
+      ),
+      if (onRemind != null)
+        Builder(
+          builder: (context) => _ThoughtButton(
+            icon: remindAt == null
+                ? Icons.notifications_none_rounded
+                : Icons.notifications_active_rounded,
+            tooltip: remindAt == null
+                ? 'Remind me'
+                : 'Change the reminder',
+            size: size,
+            side: layout.tapTarget,
+            color: remindAt == null ? T.muted : T.thoughts,
+            onTap: () =>
+                onRemind(_ThoughtsPanelState._anchor(context)),
+          ),
+        ),
+      if (onMove != null)
+        Builder(
+          builder: (context) => _ThoughtButton(
+            icon: Icons.drive_file_move_outline,
+            tooltip: 'Move to a list or shelf',
+            size: size,
+            side: layout.tapTarget,
+            onTap: () =>
+                onMove(_ThoughtsPanelState._anchor(context)),
+          ),
+        ),
+      _ThoughtButton(
+        icon: Icons.close_rounded,
+        tooltip: 'Throw it away',
+        size: size,
+        side: layout.tapTarget,
+        color: touch ? T.muted : T.danger,
+        onTap: onDiscard,
+      ),
+    ];
 
     // Filled only when selected - see list_rule.dart.
-    return Padding(
+    final tile = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Material(
         color: selected
@@ -884,50 +934,8 @@ class _ThoughtTileState extends State<_ThoughtTile> {
                     ),
                   ),
                 ),
-                if (!selecting) ...[
-                  _ThoughtButton(
-                    icon: Icons.arrow_upward_rounded,
-                    tooltip: 'Turn into a task here',
-                    size: size,
-                    side: layout.tapTarget,
-                    onTap: onPromote,
-                  ),
-                  if (onRemind != null)
-                    Builder(
-                      builder: (context) => _ThoughtButton(
-                        icon: remindAt == null
-                            ? Icons.notifications_none_rounded
-                            : Icons.notifications_active_rounded,
-                        tooltip: remindAt == null
-                            ? 'Remind me'
-                            : 'Change the reminder',
-                        size: size,
-                        side: layout.tapTarget,
-                        color: remindAt == null ? T.muted : T.thoughts,
-                        onTap: () =>
-                            onRemind(_ThoughtsPanelState._anchor(context)),
-                      ),
-                    ),
-                  if (onMove != null)
-                    Builder(
-                      builder: (context) => _ThoughtButton(
-                        icon: Icons.drive_file_move_outline,
-                        tooltip: 'Move to a list or shelf',
-                        size: size,
-                        side: layout.tapTarget,
-                        onTap: () =>
-                            onMove(_ThoughtsPanelState._anchor(context)),
-                      ),
-                    ),
-                  _ThoughtButton(
-                    icon: Icons.close_rounded,
-                    tooltip: 'Throw it away',
-                    size: size,
-                    side: layout.tapTarget,
-                    color: T.danger,
-                    onTap: onDiscard,
-                  ),
-                ] else
+                if (!selecting && touch) ...buttons
+                else if (selecting)
                   SizedBox(
                     width: layout.tapTarget,
                     height: layout.tapTarget,
@@ -943,6 +951,34 @@ class _ThoughtTileState extends State<_ThoughtTile> {
             ),
           ),
         ),
+      ),
+    );
+    if (touch || selecting) return tile;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Stack(
+        children: [
+          tile,
+          Positioned(
+            top: 2,
+            right: 0,
+            child: IgnorePointer(
+              ignoring: !_hovered,
+              child: AnimatedOpacity(
+                opacity: _hovered ? 1 : 0,
+                duration: const Duration(milliseconds: 120),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: T.raised,
+                    borderRadius: BorderRadius.circular(T.radius),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -36,9 +36,9 @@ class NoWorkspace extends StatelessWidget {
           const Text(
             'No workspace yet',
             style: TextStyle(
-              fontFamily: T.fontDisplay,
+              fontFamily: T.fontSerif,
               fontSize: T.fsTitle,
-              fontWeight: T.wMedium,
+              fontWeight: T.wNormal,
               color: T.text,
               height: 1.2,
             ),
@@ -53,7 +53,6 @@ class NoWorkspace extends StatelessWidget {
                   Text(
                     term,
                     style: const TextStyle(
-                      fontFamily: T.fontDisplay,
                       fontSize: T.fsBody,
                       fontWeight: T.wMedium,
                       color: T.text,

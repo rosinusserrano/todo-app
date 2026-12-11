@@ -1,9 +1,11 @@
-// Design tokens ported from src/styles.css.
+// Design tokens: "ink", the dark sibling of Co-note's paper & ink.
 //
-// Values are copied deliberately rather than re-picked by eye, so the Flutter
-// build reads as the same app. The two duration constants here are the ones the
-// old code warned about keeping in sync with CSS; now there is only one copy of
-// each, which removes that hazard entirely.
+// Warm near-black for the window, chalk for text, one highlighter lime for
+// what is *on*, and a hot vermilion kept for the few things that are allowed
+// to shout - an overdue task, a stale one, a pile of thoughts. Everything else
+// is quiet on purpose, so that those are seen. Three faces with one job each,
+// as in Co-note: Bricolage Grotesque for what you read and press, Instrument
+// Serif for names and headlines, DM Mono for numbers and labels.
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
@@ -11,56 +13,53 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 
 class T {
-  // --bg, --surface, --text, --muted, --accent, --danger
-  static const bg = Color(0xDB18181D); // rgba(24,24,29,0.86)
-  static const bgSolid = Color(0xFF18181D);
+  /// The window: Co-note's ink, translucent over the desktop's acrylic.
+  static const bg = Color(0xE8171613);
+  static const bgSolid = Color(0xFF171613);
+
+  /// A raised surface on [bg] - a menu, a sheet, a card that is not a
+  /// workspace's. Co-note's ink-2.
+  static const raised = Color(0xFF221F1B);
 
   /// What the translucent window is laid on in a browser, which has no
-  /// frosted desktop behind it. It was the page's white, which made the web
-  /// app a light grey (#39393D); mid-grey is a little darker (#27272B), still
-  /// lighter than the native app over black (Marco, 2026-10-19).
-  static const webBackdrop = Color(0xFF808080);
+  /// frosted desktop behind it.
+  static const webBackdrop = Color(0xFF0E0D0B);
 
-  /// The untinted window over [webBackdrop], #27272B: the web page's own
-  /// background and theme-color, which is what an iPhone paints the strip
-  /// round the clock with. web/index.html carries the same value as a
-  /// literal; keep the two together.
+  /// The untinted window over [webBackdrop]: the web page's own background
+  /// and theme-color, which is what an iPhone paints the strip round the
+  /// clock with. web/index.html carries the same value as a literal; keep
+  /// the two together.
   static final webPage = Color.alphaBlend(bg, webBackdrop);
-  static const surface = Color(0x0DFFFFFF); // rgba(255,255,255,0.05)
-  static const surfaceHover = Color(0x17FFFFFF); // rgba(255,255,255,0.09)
-  static const text = Color(0xFFEDEDF0);
-  static const muted = Color(0xFF90909A);
-  static const accent = Color(0xFF6F86CC);
+  static const surface = Color(0x0AF4F0E7);
+  static const surfaceHover = Color(0x14F4F0E7);
+
+  /// Chalk: Co-note's paper, as ink on the dark window.
+  static const text = Color(0xFFF1ECE2);
+  static const muted = Color(0xFF9A9385);
+
+  /// Below [muted]: rules, a placeholder, a tick box at rest.
+  static const faint = Color(0xFF5E584E);
+
+  /// Highlighter lime - what is *on*: the selected thing, the primary
+  /// action, focus. Never a state that needs attention; that is [warn].
+  static const accent = Color(0xFFD6F24B);
 
   /// Destructive, and **only** destructive - delete, revoke, a failed sync.
-  ///
-  /// It used to be all three of destructive, overdue and flagged, which is
-  /// most of why the widget read as loud: the same full-strength red said
-  /// "this will be gone for ever" and "this was due at nine". Those are not
-  /// the same sentence and now do not share a colour. See [warn] and
-  /// [flagged].
-  static const danger = Color(0xFFCC7A7A);
+  static const danger = Color(0xFFE5484D);
 
-  /// Attention, not alarm: a reminder that has come due, a sync that failed
-  /// and will retry. Warm rather than red because nothing here is lost - the
-  /// task is fine, the clock has simply passed it, and the sync will come
-  /// round again in a minute.
-  ///
-  /// One token rather than one per caller, and this is the split that was
-  /// missing: [danger] is for the thing you cannot undo.
-  static const warn = Color(0xFFCC9A6A);
+  /// The loud one: an overdue reminder, a task left too long, a pile of
+  /// thoughts at its peak. Co-note's vermilion. It is the colour that is
+  /// allowed to blink, and it is kept off everything else so that it still
+  /// means something when it does.
+  static const warn = Color(0xFFFF6A3D);
 
   /// Something worked - a sync test that reached the server, a setting that
-  /// took. The mint from [workspaceColors], named, because it was written out
-  /// as a raw `0xFF7EE3A1` in the settings sheet and stayed the *old*,
-  /// brighter mint through two palette changes.
-  static const ok = Color(0xFF83C0A0);
+  /// took.
+  static const ok = Color(0xFF8FD3A6);
 
-  /// The flagged task's bar down its leading edge. A muted red: it has to be
-  /// legible as urgency at 3px wide against the row's own fill, and it is the
-  /// one of the three states that is drawn as a solid shape rather than a
-  /// tint, so it can afford less saturation than the tint would need.
-  static const flagged = Color(0xFFCC7A7A);
+  /// The flagged task's bar: Co-note's amber, a mark you chose rather
+  /// than an alarm.
+  static const flagged = Color(0xFFF2B33D);
 
   /// **The** corner radius. One number, everywhere - the window, the sheets,
   /// the rows, the fields, the pills.
@@ -70,7 +69,7 @@ class T {
   /// unconsidered. Anything that genuinely wants a different shape wants a
   /// *shape* - a circle for the tick box, a stadium for a chip - and says so
   /// with `BoxShape` or a pill radius rather than by picking a fourth number.
-  static const radius = 8.0;
+  static const radius = 10.0;
 
   // ---- The spacing scale ----
   //
@@ -112,10 +111,10 @@ class T {
   // rather than an emphasis.
 
   /// The title bar, a task's title, the add field. What you read.
-  static const fsBody = 13.0;
+  static const fsBody = 14.0;
 
   /// The workspace bar and the view bar. What you navigate by.
-  static const fsLabel = 12.0;
+  static const fsLabel = 12.5;
 
   /// Notes previews, counts, times, marks. What you glance at.
   ///
@@ -131,7 +130,11 @@ class T {
   /// list - set large, the way an editorial page heads a section. The one
   /// size above the menus, and only ever used for that: a title that is the
   /// same size as the rows under it is a row.
-  static const fsTitle = 20.0;
+  static const fsTitle = 30.0;
+
+  /// A name inside a view, in the serif: a shelf, a section of the overdue
+  /// list, a project.
+  static const fsHead = 21.0;
 
   /// The timer's time left: a number read from across the room, which is
   /// the whole job of that screen. Only ever that.
@@ -214,61 +217,93 @@ class T {
   static const nudgeBobDur = Duration(milliseconds: 1150);
   static const nudgeBobDistance = 9.0;
 
-  /// Segoe UI Variable ships on Windows 11 with real optical sizes. The
-  /// fallbacks matter more now than they did in the Tauri build, since this
-  /// also runs on iOS and Android.
-  static const fontFamily = 'Segoe UI Variable Text';
+  /// What you read and press: tasks, notes, thoughts, the dock, menus.
+  /// Bricolage Grotesque, bundled, as in Co-note.
+  static const fontFamily = 'Bricolage Grotesque';
   static const fontFallback = [
-    'Segoe UI Variable',
+    'Segoe UI Variable Text',
     'Segoe UI',
     '.SF UI Text',
     'Roboto',
     'system-ui',
   ];
 
-  /// The display face, bundled (assets/fonts): a grotesk with some character
-  /// in its numerals and its round letters, for what *names* things - a
-  /// view's title and its count, a parked group's title, the dock's labels
-  /// and menus. Two faces with two jobs is what reads as designed rather
-  /// than defaulted; one face at several sizes is what every stock app does.
-  ///
-  /// Body text - tasks, notes, thoughts - stays on the platform face above.
-  /// It is read in quantity, at small sizes, and the system faces are hinted
-  /// for exactly that; a display face set at 13px in a list of forty rows is
-  /// the wrong tool. Only [wNormal] and [wMedium] are bundled, which are the
-  /// only two weights chrome is allowed.
-  static const fontDisplay = 'Space Grotesk';
+  /// Names and headlines: a view's title, a workspace on home, a shelf's
+  /// name. Instrument Serif, never below [fsMenu] - it is a headline face
+  /// and its x-height is small.
+  static const fontSerif = 'Instrument Serif';
 
-  /// The fixed-pitch face, bundled for the same reason: Space Grotesk's
-  /// sibling, for text that is *written as* Markdown - the note editor, and
-  /// code spans where it is rendered. Bundled rather than named from the
-  /// platform, because the web build draws only the fonts it was given and
-  /// "monospace" there is the proportional default. Regular only.
-  static const fontMono = 'Space Mono';
+  /// Numbers, counts, times, ages, small labels - and Markdown being
+  /// written. DM Mono.
+  static const fontMono = 'DM Mono';
   static const fontMonoFallback = ['Cascadia Mono', 'Consolas', 'Menlo'];
 
-  /// The eight, at roughly 60% of the chroma they carried.
-  ///
-  /// The hues are unchanged and in the same order, which is the whole point:
-  /// a workspace keeps the colour its owner already knows it by, stored as an
-  /// index into this list, so nothing migrates and nobody has to re-learn
-  /// which one is which. What changes is that the window stops glowing - see
-  /// [tintedBackground], which now mixes 6% rather than 16%.
-  ///
-  /// Lightness is deliberately *not* equalised. These are labels, not a
-  /// sequential scale, and an amber and a violet at the same L are harder to
-  /// tell apart in the corner of your eye than the pair that keeps its
-  /// natural difference.
+  /// A count or a time beside something: mono, quiet.
+  static TextStyle number({
+    double size = T.fsMeta,
+    Color color = T.muted,
+    FontWeight weight = T.wNormal,
+  }) => TextStyle(
+    fontFamily: fontMono,
+    fontFamilyFallback: fontMonoFallback,
+    fontSize: size,
+    color: color,
+    fontWeight: weight,
+    letterSpacing: 0,
+    height: 1.2,
+  );
+
+  /// A headline: Instrument Serif.
+  static TextStyle headline({
+    double size = T.fsTitle,
+    Color color = T.text,
+    bool italic = false,
+  }) => TextStyle(
+    fontFamily: fontSerif,
+    fontSize: size,
+    color: color,
+    fontWeight: T.wNormal,
+    fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+    height: 1.05,
+    letterSpacing: -0.2,
+  );
+
+  /// The eight workspace colours: one lightness, one chroma, eight hues, so
+  /// no workspace is louder than another and none competes with [warn].
+  /// Stored as hex; [wsColor] maps any colour picked from an older palette
+  /// onto the nearest of these, so nothing migrates.
   static const workspaceColors = [
-    Color(0xFF6F86CC), // blue
-    Color(0xFF83C0A0), // mint
-    Color(0xFFD6BE86), // amber
-    Color(0xFFD08585), // red
-    Color(0xFFD096C4), // pink
-    Color(0xFFA691D6), // violet
-    Color(0xFF7FB4CC), // cyan
-    Color(0xFFC6C6CA), // neutral
+    Color(0xFF8FA8F0), // blue
+    Color(0xFF86CFA4), // mint
+    Color(0xFFE3C27C), // sand
+    Color(0xFFEE8F84), // coral
+    Color(0xFFE79BC6), // rose
+    Color(0xFFB4A2F2), // violet
+    Color(0xFF78C8DA), // cyan
+    Color(0xFFCBC4B6), // stone
   ];
+
+  /// How a stored workspace or calendar colour is drawn: the palette entry
+  /// nearest its hue, or stone for a grey. Every palette this app has had
+  /// stored its own hexes, so this is what keeps a workspace made in 2026
+  /// and one made today looking like one set.
+  static Color wsColor(String hex) {
+    final c = parseHex(hex);
+    if (workspaceColors.contains(c)) return c;
+    final hsl = HSLColor.fromColor(c);
+    if (hsl.saturation < 0.18) return workspaceColors.last;
+    Color best = workspaceColors.first;
+    var bestD = 999.0;
+    for (final p in workspaceColors.take(workspaceColors.length - 1)) {
+      final d = (HSLColor.fromColor(p).hue - hsl.hue).abs();
+      final wrap = math.min(d, 360 - d);
+      if (wrap < bestD) {
+        bestD = wrap;
+        best = p;
+      }
+    }
+    return best;
+  }
 
   static Color parseHex(String hex) {
     final s = hex.replaceAll('#', '');
@@ -292,10 +327,10 @@ class T {
   /// enough to sit under a task list all day. The same reasoning the calendar
   /// chrome already used - see [calendarBackground], which mixes 12% because
   /// grey has no hue to carry the signal.
-  static Color tintedBackground(Color ws) => Color.lerp(bg, ws, 0.06)!;
+  static Color tintedBackground(Color ws) => Color.lerp(bg, ws, 0.05)!;
 
   static Color tintedBorder(Color ws) =>
-      Color.lerp(const Color(0x14FFFFFF), ws, 0.30)!;
+      Color.lerp(const Color(0x14F4F0E7), ws, 0.22)!;
 
   /// The calendar's own chrome, in place of the workspace tint.
   ///
@@ -313,14 +348,14 @@ class T {
   /// here rather than leaving the second to be invented later is the point -
   /// "neutral" means something different against a dark window than a pale one,
   /// and deciding it twice is how the two end up unrelated.
-  static const calendarInk = Color(0xFF8A8A96);
+  static const calendarInk = Color(0xFF908D84);
   static const calendarInkLight = Color(0xFFF1EBDD);
 
   /// The same two mixes [tintedBackground] and [tintedBorder] make, with the
   /// neutral in place of the workspace colour. Lighter mixes than those, since
   /// grey has no hue to carry the signal and reads as dirt if it is laid on as
   /// thickly as a colour.
-  static final calendarBackground = Color.lerp(bg, calendarInk, 0.12)!;
+  static const calendarBackground = Color(0xE823221F);
 
   static final calendarBorder = Color.lerp(
     const Color(0x14FFFFFF),
@@ -338,7 +373,7 @@ class T {
   /// to no workspace, which is exactly the claim to make. The alarm the pile
   /// escalates towards is derived from this, so it no longer changes hue as
   /// you move between workspaces either.
-  static const thoughts = accent;
+  static const thoughts = Color(0xFFB4A2F2);
 
   /// Text and icons laid on a solid [fill] - a workspace's colour, mostly.
   ///
@@ -382,15 +417,6 @@ class T {
         .toColor();
   }
 
-  /// Hue-rotate 180 degrees from the workspace colour, but force high
-  /// saturation and mid lightness. A pale or desaturated workspace colour would
-  /// otherwise produce a complement too washed out to read as an alarm, which
-  /// is the entire job of the side-thought bar.
-  static Color complementary(Color c) {
-    final hsl = HSLColor.fromColor(c);
-    return HSLColor.fromAHSL(1, (hsl.hue + 180) % 360, 0.85, 0.58).toColor();
-  }
-
   static ThemeData themeData() {
     final base = ThemeData.dark(useMaterial3: true);
     return base.copyWith(
@@ -401,8 +427,14 @@ class T {
         bodyColor: text,
         displayColor: text,
       ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: accent,
+        selectionColor: accent.withValues(alpha: 0.28),
+        selectionHandleColor: accent,
+      ),
       colorScheme: base.colorScheme.copyWith(
         primary: accent,
+        onPrimary: bgSolid,
         error: danger,
         surface: bgSolid,
       ),

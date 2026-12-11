@@ -170,11 +170,6 @@ class _ServerUsersViewState extends State<ServerUsersView> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(T.s3, T.s2, T.s3, T.s2),
             children: [
-              const Text(
-                'Each account has its own tasks, notes, journal and calendar. '
-                'Nothing is shared between them.',
-                style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
-              ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(_error!, style: const TextStyle(fontSize: T.fsMeta, color: T.danger)),

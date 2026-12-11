@@ -43,7 +43,7 @@ Future<WorkspaceEdit?> showWorkspaceForm(
       existing: existing,
       canDelete: existing != null && workspaceCount > 1,
       initialColor: existing != null
-          ? T.parseHex(existing.color)
+          ? T.wsColor(existing.color)
           : T.workspaceColors[workspaceCount % T.workspaceColors.length],
     ),
   );

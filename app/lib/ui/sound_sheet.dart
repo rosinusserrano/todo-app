@@ -300,14 +300,6 @@ class _SoundSheetState extends State<SoundSheet> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: T.s2),
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(T.s1, 0, T.s1, T.s2),
-          child: Text(
-            'Public-domain field recordings from the Internet Archive. '
-            'Tap again for a different one.',
-            style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.35),
-          ),
-        ),
         for (final preset in AmbiencePreset.all)
           _Row(
             title: preset.label,
@@ -546,8 +538,7 @@ class _SoundSheetState extends State<SoundSheet> {
           const Padding(
             padding: EdgeInsets.fromLTRB(T.s1, T.s2, T.s1, T.s2),
             child: Text(
-              'Nothing saved yet. Star a station from a genre or a search, '
-              'or add a stream the directory does not have.',
+              'Nothing saved yet.',
               style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.35),
             ),
           ),

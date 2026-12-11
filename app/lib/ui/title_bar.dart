@@ -130,11 +130,13 @@ class TitleBar extends StatelessWidget {
         // drag area behind it.
         const IgnorePointer(
           child: Text(
-            'Todo',
+            'todo',
             style: TextStyle(
-              fontSize: T.fsBody,
-              fontWeight: T.wMedium,
-              letterSpacing: 0.2,
+              fontFamily: T.fontSerif,
+              fontStyle: FontStyle.italic,
+              fontSize: 19,
+              height: 1,
+              color: T.text,
             ),
           ),
         ),

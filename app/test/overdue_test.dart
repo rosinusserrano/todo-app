@@ -249,31 +249,27 @@ void main() {
       ),
     );
 
-    Color fill(WidgetTester tester) {
-      final box = tester.widget<AnimatedContainer>(
-        find
-            .ancestor(
-              of: find.text('Work'),
-              matching: find.byType(AnimatedContainer),
-            )
-            .first,
-      );
-      return (box.decoration as BoxDecoration?)?.color ??
-          // AnimatedContainer(color:) is stored as a decoration.
-          Colors.transparent;
+    // The alarm is an edge in warn along the segment, not a change to its
+    // fill: what it says is how strongly that edge is drawn.
+    double? edge(WidgetTester tester) {
+      final boxes = tester
+          .widgetList<ColoredBox>(find.byType(ColoredBox))
+          .where((b) => b.color.withValues(alpha: 1) == T.warn);
+      return boxes.isEmpty ? null : boxes.single.color.a;
     }
 
     testWidgets('the workspace segment blinks while something is overdue', (
       tester,
     ) async {
       await tester.pumpWidget(dock(alert: true));
-      final a = fill(tester);
+      final a = edge(tester);
+      expect(a, isNotNull);
       await tester.pump(kOverdueBlink ~/ 2);
-      expect(fill(tester), isNot(a));
+      expect(edge(tester), isNot(a));
 
       await tester.pumpWidget(dock(alert: false));
       await tester.pumpAndSettle();
-      expect(fill(tester), T.accent, reason: 'and stops when nothing is');
+      expect(edge(tester), isNull, reason: 'and stops when nothing is');
     });
 
     testWidgets('a menu row carries the count', (tester) async {

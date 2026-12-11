@@ -135,15 +135,8 @@ class _ApiTokensViewState extends State<ApiTokensView> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(T.s3, T.s2, T.s3, T.s2),
             children: [
-              const Text(
-                'For scripts on other machines: with one of these, a POST to '
-                'this server sends you a notification, adds a thought or adds '
-                'a todo. A token cannot read anything.',
-                style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
-              ),
-              const SizedBox(height: T.s1),
               const SelectableText(
-                'How: $kApiDocsUrl',
+                kApiDocsUrl,
                 style: TextStyle(fontSize: T.fsMeta, color: T.muted, height: 1.4),
               ),
               if (_error != null) ...[

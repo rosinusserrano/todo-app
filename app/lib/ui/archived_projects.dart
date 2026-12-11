@@ -115,7 +115,6 @@ class ArchivedProjectsViewState extends State<ArchivedProjectsView> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: T.fontDisplay,
                       fontSize: T.fsBody,
                       fontWeight: T.wMedium,
                       color: T.text,
@@ -147,9 +146,9 @@ class ArchivedProjectsViewState extends State<ArchivedProjectsView> {
         Text(
           p.name,
           style: TextStyle(
-            fontFamily: T.fontDisplay,
+            fontFamily: T.fontSerif,
             fontSize: T.fsTitle,
-            fontWeight: T.wMedium,
+            fontWeight: T.wNormal,
             color: color,
             height: 1.2,
           ),
@@ -223,7 +222,7 @@ class ArchivedProjectsViewState extends State<ArchivedProjectsView> {
           Text(
             '$title ${tasks.length}',
             style: const TextStyle(
-              fontFamily: T.fontDisplay,
+              fontFamily: T.fontMono,
               fontSize: T.fsLabel,
               fontWeight: T.wMedium,
               color: T.muted,

@@ -130,9 +130,9 @@ flutter:
     - assets/sound_pause.ico
     - assets/sound_play.ico
 
-  # Co-note's three faces, one job each (see T.fontFamily): Bricolage
-  # Grotesque for what you read and press, Instrument Serif for names and
-  # headlines, DM Mono for numbers, labels and Markdown being written. SIL
+  # Two faces, one job each (see T.fontFamily): Bricolage Grotesque for
+  # text and headlines (semibold), DM Mono for numbers, labels and Markdown
+  # being written. No serif. SIL
   # Open Font License, which travels with them (assets/fonts/*-OFL.txt).
   fonts:
     - family: Bricolage Grotesque
@@ -142,11 +142,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/BricolageGrotesque-SemiBold.ttf
           weight: 600
-    - family: Instrument Serif
-      fonts:
-        - asset: assets/fonts/InstrumentSerif-Regular.ttf
-        - asset: assets/fonts/InstrumentSerif-Italic.ttf
-          style: italic
     - family: DM Mono
       fonts:
         - asset: assets/fonts/DMMono-Regular.ttf

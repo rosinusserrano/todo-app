@@ -128,16 +128,10 @@ class TitleBar extends StatelessWidget {
         const SizedBox(width: T.s3),
         // Not hit-testable, so a press on the name falls through to the
         // drag area behind it.
-        const IgnorePointer(
+        IgnorePointer(
           child: Text(
             'todo',
-            style: TextStyle(
-              fontFamily: T.fontSerif,
-              fontStyle: FontStyle.italic,
-              fontSize: 19,
-              height: 1,
-              color: T.text,
-            ),
+            style: T.headline(size: T.fsMenu, color: T.text, height: 1),
           ),
         ),
         if (dock case final dock?) ...[

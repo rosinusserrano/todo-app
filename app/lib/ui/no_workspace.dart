@@ -33,15 +33,9 @@ class NoWorkspace extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'No workspace yet',
-            style: TextStyle(
-              fontFamily: T.fontSerif,
-              fontSize: T.fsTitle,
-              fontWeight: T.wNormal,
-              color: T.text,
-              height: 1.2,
-            ),
+            style: T.headline(size: T.fsTitle, color: T.text, height: 1.2),
           ),
           const SizedBox(height: T.s4),
           for (final (term, says) in _lines)

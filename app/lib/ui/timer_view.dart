@@ -324,14 +324,9 @@ class _TimerViewState extends State<TimerView> {
       children: [
         const Icon(Icons.alarm_rounded, size: 32, color: T.warn),
         const SizedBox(height: T.s2),
-        const Text(
+        Text(
           "Time's up",
-          style: TextStyle(
-            fontFamily: T.fontSerif,
-            fontSize: T.fsTitle,
-            fontWeight: T.wNormal,
-            color: T.warn,
-          ),
+          style: T.headline(size: T.fsTitle, color: T.warn),
         ),
         if (c.label.isNotEmpty) ...[
           const SizedBox(height: T.s2),

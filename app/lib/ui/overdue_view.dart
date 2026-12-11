@@ -149,12 +149,7 @@ class _Heading extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: T.fontSerif,
-                      fontSize: T.fsHead,
-                      fontWeight: T.wNormal,
-                      color: T.text,
-                    ),
+                    style: T.headline(size: T.fsHead, color: T.text),
                   ),
                 ),
                 const SizedBox(width: T.s2),

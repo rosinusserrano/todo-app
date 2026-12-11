@@ -1852,11 +1852,12 @@ frameless (`TitleBarStyle.hidden`), transparent, always-on-top, acrylic.
   vermilion into a coloured fill turned it to mud. One radius (`T.radius`),
   one spacing scale (`T.s1`-`T.s5`), type sizes `T.fsBody`/`fsLabel`/`fsMeta`/
   `fsMenu`, `T.fsHead` for a name inside a view and `T.fsTitle` for the view's
-  own name. Three bundled faces, one job each, as in Co-note: `T.fontFamily`
-  (Bricolage Grotesque) for what you read and press, `T.fontSerif`
-  (Instrument Serif, `T.headline()`) for names and headlines and never below
-  `fsMenu`, `T.fontMono` (DM Mono, `T.number()`) for counts, ages, times and
-  Markdown being written. Bricolage ships as Fontsource's *latin* statics, so
+  own name. Two bundled faces, one job each: `T.fontFamily` (Bricolage
+  Grotesque) for what you read and press, and semibold and tracked tight
+  through `T.headline()` for names and headlines; `T.fontMono` (DM Mono,
+  `T.number()`) for counts, ages, times and Markdown being written. **No
+  serif** (Marco, 2026-12-11) - the first ink round had Instrument Serif
+  for headlines and he turned it down. Bricolage ships as Fontsource's *latin* statics, so
   anything outside Latin-1 falls back to the platform face. **Workspace and
   calendar colours are drawn through `T.wsColor(hex)`**, never `parseHex`: it
   snaps any stored hex - every palette this app has had - to the nearest of

@@ -337,13 +337,7 @@ class _Stat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontFamily: T.fontSerif,
-            fontSize: T.fsTitle,
-            fontWeight: T.wNormal,
-            color: T.text,
-            height: 1.1,
-          ),
+          style: T.headline(size: T.fsTitle, color: T.text, height: 1.1),
         ),
         Text(
           label,

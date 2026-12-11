@@ -3,9 +3,9 @@
 // Warm near-black for the window, chalk for text, one highlighter lime for
 // what is *on*, and a hot vermilion kept for the few things that are allowed
 // to shout - an overdue task, a stale one, a pile of thoughts. Everything else
-// is quiet on purpose, so that those are seen. Three faces with one job each,
-// as in Co-note: Bricolage Grotesque for what you read and press, Instrument
-// Serif for names and headlines, DM Mono for numbers and labels.
+// is quiet on purpose, so that those are seen. Two faces with one job each:
+// Bricolage Grotesque for what you read and press (semibold for names and
+// headlines - no serif), DM Mono for numbers and labels.
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
@@ -130,11 +130,11 @@ class T {
   /// list - set large, the way an editorial page heads a section. The one
   /// size above the menus, and only ever used for that: a title that is the
   /// same size as the rows under it is a row.
-  static const fsTitle = 30.0;
+  static const fsTitle = 24.0;
 
-  /// A name inside a view, in the serif: a shelf, a section of the overdue
+  /// A name inside a view, as a headline: a shelf, a section of the overdue
   /// list, a project.
-  static const fsHead = 21.0;
+  static const fsHead = 17.0;
 
   /// The timer's time left: a number read from across the room, which is
   /// the whole job of that screen. Only ever that.
@@ -228,11 +228,6 @@ class T {
     'system-ui',
   ];
 
-  /// Names and headlines: a view's title, a workspace on home, a shelf's
-  /// name. Instrument Serif, never below [fsMenu] - it is a headline face
-  /// and its x-height is small.
-  static const fontSerif = 'Instrument Serif';
-
   /// Numbers, counts, times, ages, small labels - and Markdown being
   /// written. DM Mono.
   static const fontMono = 'DM Mono';
@@ -253,19 +248,21 @@ class T {
     height: 1.2,
   );
 
-  /// A headline: Instrument Serif.
+  /// Names and headlines: a view's title, a workspace on home, a shelf's
+  /// name. The body face, semibold and tracked tight - no serif (Marco,
+  /// 2026-12-11).
   static TextStyle headline({
     double size = T.fsTitle,
     Color color = T.text,
-    bool italic = false,
+    double height = 1.1,
   }) => TextStyle(
-    fontFamily: fontSerif,
+    fontFamily: fontFamily,
+    fontFamilyFallback: fontFallback,
     fontSize: size,
     color: color,
-    fontWeight: T.wNormal,
-    fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-    height: 1.05,
-    letterSpacing: -0.2,
+    fontWeight: T.wStrong,
+    height: height,
+    letterSpacing: size * -0.025,
   );
 
   /// The eight workspace colours: one lightness, one chroma, eight hues, so

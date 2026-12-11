@@ -68,13 +68,7 @@ class PanelHeader extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: T.fsTitle,
-              fontFamily: T.fontSerif,
-              color: color,
-              fontWeight: T.wNormal,
-              height: 1.2,
-            ),
+            style: T.headline(size: T.fsTitle, color: color, height: 1.2),
           ),
         ),
         if (count != null) ...[

@@ -145,13 +145,7 @@ class ArchivedProjectsViewState extends State<ArchivedProjectsView> {
       children: [
         Text(
           p.name,
-          style: TextStyle(
-            fontFamily: T.fontSerif,
-            fontSize: T.fsTitle,
-            fontWeight: T.wNormal,
-            color: color,
-            height: 1.2,
-          ),
+          style: T.headline(size: T.fsTitle, color: color, height: 1.2),
         ),
         const SizedBox(height: T.s1),
         Text(

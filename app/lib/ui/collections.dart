@@ -364,12 +364,7 @@ class _CollectionsViewState extends State<CollectionsView> {
                       c.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: T.fsHead,
-                        fontFamily: T.fontSerif,
-                        fontWeight: T.wNormal,
-                        color: T.text,
-                      ),
+                      style: T.headline(size: T.fsHead, color: T.text),
                     ),
                     if (fields.isNotEmpty) ...[
                       const SizedBox(height: 2),

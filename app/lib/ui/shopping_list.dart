@@ -327,12 +327,7 @@ class _ShoppingListViewState extends State<ShoppingListView> {
     final title = _editing && current != null
         ? TextField(
             controller: _name,
-            style: const TextStyle(
-              fontSize: T.fsTitle,
-              fontFamily: T.fontSerif,
-              fontWeight: T.wNormal,
-              color: T.text,
-            ),
+            style: T.headline(size: T.fsTitle, color: T.text),
             decoration: const InputDecoration(
               isDense: true,
               border: InputBorder.none,
@@ -344,12 +339,7 @@ class _ShoppingListViewState extends State<ShoppingListView> {
             current?.name ?? 'New list',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: T.fsTitle,
-              fontFamily: T.fontSerif,
-              fontWeight: T.wNormal,
-              color: T.text,
-            ),
+            style: T.headline(size: T.fsTitle, color: T.text),
           );
     final height = layout.touch ? 40.0 : 32.0;
 
@@ -1056,12 +1046,7 @@ class _Rung2 extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: T.fsTitle,
-                  fontFamily: T.fontSerif,
-                  fontWeight: T.wNormal,
-                  color: T.text,
-                ),
+                style: T.headline(size: T.fsTitle, color: T.text),
               ),
             ),
             ?action,

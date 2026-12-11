@@ -431,13 +431,7 @@ class _Group extends StatelessWidget {
                     group.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: T.fsHead,
-                      fontFamily: T.fontSerif,
-                      height: 1.25,
-                      color: due ? tint : T.text,
-                      fontWeight: T.wNormal,
-                    ),
+                    style: T.headline(size: T.fsHead, color: due ? tint : T.text, height: 1.25),
                   ),
                 ),
                 SizedBox(

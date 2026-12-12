@@ -38,10 +38,10 @@ class ReleaseNote {
 /// Newest first.
 const kReleaseNotes = <ReleaseNote>[
   ReleaseNote(
-    id: '2026-12-11',
+    id: '2026-12-12',
     title: 'A new look',
     points: [
-      'New colours, new fonts, more room - the look of Co-note, in the dark.',
+      'New fonts, calmer colours, and lists on plain rounded cards.',
       'Only overdue tasks, tasks left too long and a big pile of thoughts '
           'are loud now; everything else is quiet.',
       'The explanation lines are gone.',

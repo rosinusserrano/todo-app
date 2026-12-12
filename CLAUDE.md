@@ -71,8 +71,13 @@ clean and tests green, Claude deploys it directly:
 
 - **Web app**: `server/build-web.sh /srv/todo-web` (repo root; finds
   `~/flutter/bin` itself). No restart needed. The dev site is
-  `server/build-web.sh /srv/todo-dev-web`. Every deploy needs a new
-  `ReleaseNote` (see *What's new*).
+  `server/deploy-dev.sh` (from `~/todo-app-redesign`): it puts a fresh
+  copy of the live database behind the dev server - real tokens and push
+  subscriptions dropped, one fixed dev token (`/var/lib/todo-sync-dev/
+  dev-token.txt`) added - and builds with `TODO_SNAPSHOT`, which makes
+  every dev client drop its rows and pull the copy. Nothing there reaches
+  the live data. Every deploy of the real site needs a new `ReleaseNote`
+  (see *What's new*).
 - **Server** (after a change under `server/`, pushed): `sudo
   server/update-server.sh` (repo root). The live service runs from a copy
   in `/opt/todo-sync`, so a bare `systemctl restart todo-sync` restarts the

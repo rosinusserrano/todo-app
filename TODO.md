@@ -37,8 +37,13 @@ thoughts. Branch `redesign`, tried on the dev site first.
 
 - [x] **84.1** Tokens, fonts, palette (`theme.dart`, `T.wsColor`), the
       alarms as edges, home, thought rows, explanatory text removed.
-- [ ] **84.2** Marco tries it on the dev site; adjust; merge to main and
-      deploy with a `ReleaseNote`.
+- [x] **84.2** Round 2 (2026-12-12, from his Dribbble picks): no serif;
+      Plus Jakarta Sans + Geist Mono; chalk instead of lime; rows on plain
+      rounded cards, no rules; square tick box. The dev site runs on a
+      copy of the live data (`server/deploy-dev.sh`).
+- [ ] **84.3** Marco tries it in the installed dev web app; adjust (each
+      round: `server/deploy-dev.sh`); merge to main and deploy with a
+      `ReleaseNote`.
 
 ### 83. The overdue list, the Home row, copying thoughts  `[x]`
 

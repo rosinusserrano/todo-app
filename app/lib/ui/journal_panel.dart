@@ -705,13 +705,8 @@ class _JournalViewState extends State<JournalView> {
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: T.s2),
                   itemCount: widget.items.length,
-                  itemBuilder: (context, i) => Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (i > 0) const ListRule(),
-                      _row(widget.items[i]),
-                    ],
-                  ),
+                  itemBuilder: (context, i) =>
+                      CardSlice(gap: T.s1, child: _row(widget.items[i])),
                 ),
         ),
       ],
@@ -774,7 +769,12 @@ class _JournalViewState extends State<JournalView> {
                       ),
                     ),
                     if (focus) ...[
-                      _iconButton(Icons.edit_outlined, 'Edit (Ctrl+E)', _edit, size: 20),
+                      _iconButton(
+                        Icons.edit_outlined,
+                        'Edit (Ctrl+E)',
+                        _edit,
+                        size: 20,
+                      ),
                       _focusButton(),
                     ],
                   ],
@@ -896,7 +896,11 @@ class _JournalViewState extends State<JournalView> {
         padding: const EdgeInsets.symmetric(vertical: T.s2),
         child: MarkdownText(
           _body.text,
-          style: const TextStyle(fontSize: T.fsBody, color: T.text, height: 1.4),
+          style: const TextStyle(
+            fontSize: T.fsBody,
+            color: T.text,
+            height: 1.4,
+          ),
         ),
       ),
     );
@@ -911,7 +915,11 @@ class _JournalViewState extends State<JournalView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: body),
-                  const VerticalDivider(width: T.s4, thickness: 0.5, color: rule),
+                  const VerticalDivider(
+                    width: T.s4,
+                    thickness: 0.5,
+                    color: rule,
+                  ),
                   Expanded(child: preview),
                 ],
               )
@@ -1112,14 +1120,21 @@ class _NoteRowState extends State<_NoteRow> {
                     maintainState: true,
                     child: Text(
                       _JournalViewState._stamp(item.createdAtTime),
-                      style: const TextStyle(fontSize: T.fsMeta, color: T.muted),
+                      style: const TextStyle(
+                        fontSize: T.fsMeta,
+                        color: T.muted,
+                      ),
                     ),
                   ),
                   if (actions)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _button(Icons.visibility_outlined, 'Read', widget.onRead),
+                        _button(
+                          Icons.visibility_outlined,
+                          'Read',
+                          widget.onRead,
+                        ),
                         _button(Icons.edit_outlined, 'Edit', widget.onEdit!),
                       ],
                     ),

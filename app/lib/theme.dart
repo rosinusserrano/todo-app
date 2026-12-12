@@ -4,8 +4,8 @@
 // what is *on*, and a hot vermilion kept for the few things that are allowed
 // to shout - an overdue task, a stale one, a pile of thoughts. Everything else
 // is quiet on purpose, so that those are seen. Two faces with one job each:
-// Bricolage Grotesque for what you read and press (semibold for names and
-// headlines - no serif), DM Mono for numbers and labels.
+// Plus Jakarta Sans for what you read and press (semibold for names and
+// headlines - no serif), Geist Mono for numbers and labels.
 
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
@@ -31,6 +31,11 @@ class T {
   /// the two together.
   static final webPage = Color.alphaBlend(bg, webBackdrop);
   static const surface = Color(0x0AF4F0E7);
+
+  /// A run of rows set on one plain rounded block - the list's tasks, a
+  /// section of the overdue list. No border and no rules inside: the block
+  /// is the edge (Marco, 2026-12-12).
+  static const card = Color(0x0FF4F0E7);
   static const surfaceHover = Color(0x14F4F0E7);
 
   /// Chalk: Co-note's paper, as ink on the dark window.
@@ -40,9 +45,12 @@ class T {
   /// Below [muted]: rules, a placeholder, a tick box at rest.
   static const faint = Color(0xFF5E584E);
 
-  /// Highlighter lime - what is *on*: the selected thing, the primary
-  /// action, focus. Never a state that needs attention; that is [warn].
-  static const accent = Color(0xFFD6F24B);
+  /// What is *on*: the selected thing, the primary action, focus. Chalk,
+  /// a shade off [text] - the look is monochrome, and colour is kept for
+  /// workspaces and for [warn]. (It was a highlighter lime; Marco did not
+  /// want a neon on the ＋, 2026-12-12.) Never a state that needs
+  /// attention; that is [warn].
+  static const accent = Color(0xFFE8E3D9);
 
   /// Destructive, and **only** destructive - delete, revoke, a failed sync.
   static const danger = Color(0xFFE5484D);
@@ -218,8 +226,9 @@ class T {
   static const nudgeBobDistance = 9.0;
 
   /// What you read and press: tasks, notes, thoughts, the dock, menus.
-  /// Bricolage Grotesque, bundled, as in Co-note.
-  static const fontFamily = 'Bricolage Grotesque';
+  /// Plus Jakarta Sans, bundled (Fontsource's latin statics, so anything
+  /// outside Latin-1 falls back to the platform face).
+  static const fontFamily = 'Plus Jakarta Sans';
   static const fontFallback = [
     'Segoe UI Variable Text',
     'Segoe UI',
@@ -229,8 +238,8 @@ class T {
   ];
 
   /// Numbers, counts, times, ages, small labels - and Markdown being
-  /// written. DM Mono.
-  static const fontMono = 'DM Mono';
+  /// written. Geist Mono.
+  static const fontMono = 'Geist Mono';
   static const fontMonoFallback = ['Cascadia Mono', 'Consolas', 'Menlo'];
 
   /// A count or a time beside something: mono, quiet.

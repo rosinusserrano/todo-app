@@ -522,27 +522,29 @@ class _ThoughtsPanelState extends State<ThoughtsPanel>
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: T.s2),
                 children: [
-                  for (final (i, t) in widget.thoughts.indexed) ...[
-                    if (i > 0) const ListRule(),
-                    _ThoughtTile(
-                      // Keyed: a thought arriving above one being edited
-                      // must not hand the open field to its neighbour.
-                      key: ValueKey(t.uuid),
-                      thought: t,
-                      selected: _selected.contains(t.uuid),
-                      selecting: _selected.isNotEmpty,
-                      onToggleSelect: () => _toggle(t),
-                      onPromote: () => widget.onPromote(t),
-                      onMove: widget.onMove == null
-                          ? null
-                          : (anchor) => widget.onMove!([t], anchor),
-                      onRemind: widget.onRemind == null
-                          ? null
-                          : (anchor) => widget.onRemind!(t, anchor),
-                      onDiscard: () => widget.onDiscard(t),
-                      onEdit: widget.onEdit == null
-                          ? null
-                          : (text) => widget.onEdit!(t, text),
+                  for (final t in widget.thoughts) ...[
+                    CardSlice(
+                      gap: T.s1,
+                      child: _ThoughtTile(
+                        // Keyed: a thought arriving above one being edited
+                        // must not hand the open field to its neighbour.
+                        key: ValueKey(t.uuid),
+                        thought: t,
+                        selected: _selected.contains(t.uuid),
+                        selecting: _selected.isNotEmpty,
+                        onToggleSelect: () => _toggle(t),
+                        onPromote: () => widget.onPromote(t),
+                        onMove: widget.onMove == null
+                            ? null
+                            : (anchor) => widget.onMove!([t], anchor),
+                        onRemind: widget.onRemind == null
+                            ? null
+                            : (anchor) => widget.onRemind!(t, anchor),
+                        onDiscard: () => widget.onDiscard(t),
+                        onEdit: widget.onEdit == null
+                            ? null
+                            : (text) => widget.onEdit!(t, text),
+                      ),
                     ),
                   ],
                 ],
@@ -846,14 +848,11 @@ class _ThoughtTileState extends State<_ThoughtTile> {
             icon: remindAt == null
                 ? Icons.notifications_none_rounded
                 : Icons.notifications_active_rounded,
-            tooltip: remindAt == null
-                ? 'Remind me'
-                : 'Change the reminder',
+            tooltip: remindAt == null ? 'Remind me' : 'Change the reminder',
             size: size,
             side: layout.tapTarget,
             color: remindAt == null ? T.muted : T.thoughts,
-            onTap: () =>
-                onRemind(_ThoughtsPanelState._anchor(context)),
+            onTap: () => onRemind(_ThoughtsPanelState._anchor(context)),
           ),
         ),
       if (onMove != null)
@@ -863,8 +862,7 @@ class _ThoughtTileState extends State<_ThoughtTile> {
             tooltip: 'Move to a list or shelf',
             size: size,
             side: layout.tapTarget,
-            onTap: () =>
-                onMove(_ThoughtsPanelState._anchor(context)),
+            onTap: () => onMove(_ThoughtsPanelState._anchor(context)),
           ),
         ),
       _ThoughtButton(
@@ -877,9 +875,9 @@ class _ThoughtTileState extends State<_ThoughtTile> {
       ),
     ];
 
-    // Filled only when selected - see list_rule.dart.
+    // On its own card (CardSlice, in the list); filled only when selected.
     final tile = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: EdgeInsets.zero,
       child: Material(
         color: selected
             ? T.thoughts.withValues(alpha: 0.18)
@@ -888,12 +886,12 @@ class _ThoughtTileState extends State<_ThoughtTile> {
           onTap: _editing == null ? _onTap : null,
           onLongPress: _editing == null ? onToggleSelect : null,
           child: Padding(
-            padding: const EdgeInsets.only(left: T.s2),
+            padding: const EdgeInsets.only(left: T.s3, right: T.s1),
             child: Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: T.s2),
+                    padding: const EdgeInsets.symmetric(vertical: T.s3),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -934,7 +932,8 @@ class _ThoughtTileState extends State<_ThoughtTile> {
                     ),
                   ),
                 ),
-                if (!selecting && touch) ...buttons
+                if (!selecting && touch)
+                  ...buttons
                 else if (selecting)
                   SizedBox(
                     width: layout.tapTarget,

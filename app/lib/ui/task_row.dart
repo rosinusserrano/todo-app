@@ -1020,15 +1020,20 @@ class _Checkbox extends StatelessWidget {
       child: InkWell(
         onTap: onChanged,
         borderRadius: BorderRadius.circular(20),
+        // A square with a dot in the workspace's colour, not a ring: a
+        // plain block like everything else on the row.
         child: Container(
           width: 18,
           height: 18,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: accent.withValues(alpha: 0.7),
-              width: 1.5,
-            ),
+            color: T.text.withValues(alpha: 0.10),
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: Container(
+            width: 4,
+            height: 4,
+            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
           ),
         ),
       ),

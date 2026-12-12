@@ -12,6 +12,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind, kDoubleTapTimeout
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:todo_widget/theme.dart';
 import 'package:todo_widget/app_state.dart';
 import 'package:todo_widget/sync/models.dart';
 import 'package:todo_widget/ui/journal_panel.dart';
@@ -687,7 +688,7 @@ void main() {
     testWidgets('the body is monospaced and continues a list', (tester) async {
       final body = await openNew(tester);
       final field = find.byType(TextField).last;
-      expect(tester.widget<TextField>(field).style!.fontFamily, 'DM Mono');
+      expect(tester.widget<TextField>(field).style!.fontFamily, T.fontMono);
       await tester.enterText(field, '- milk');
       await tester.enterText(field, '- milk\n');
       await tester.pump();

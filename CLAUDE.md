@@ -1843,22 +1843,26 @@ frameless (`TitleBarStyle.hidden`), transparent, always-on-top, acrylic.
   by a timeout on purpose — a hung stop must not be why the app cannot quit.
 - **Design tokens live in `theme.dart` (`T.*`) and nothing may pick its own
   number.** The look is "ink", the dark sibling of Co-note's paper & ink
-  (Marco, 2026-12-11): warm near-black window, chalk text (`T.text`), one
-  highlighter lime (`T.accent`) for what is *on* - the selected thing, the ＋,
-  the now line - and vermilion (`T.warn`) for the only things allowed to
+  (Marco, 2026-12-11): warm near-black window, chalk text (`T.text`), and
+  monochrome - `T.accent`, what is *on* (the selected thing, the ＋, the now
+  line), is a shade of chalk, not a hue (a lime was turned down) - with
+  workspace colours and vermilion (`T.warn`) for the only things allowed to
   shout: an overdue reminder, a stale task, a pile of thoughts. Keep it off
   everything else or it stops meaning anything. Alarms are an **edge**, not a
   fill: the dock's `_alarmEdge`, the row's leading bar in `_staleFill` - mixing
   vermilion into a coloured fill turned it to mud. One radius (`T.radius`),
   one spacing scale (`T.s1`-`T.s5`), type sizes `T.fsBody`/`fsLabel`/`fsMeta`/
   `fsMenu`, `T.fsHead` for a name inside a view and `T.fsTitle` for the view's
-  own name. Two bundled faces, one job each: `T.fontFamily` (Bricolage
-  Grotesque) for what you read and press, and semibold and tracked tight
-  through `T.headline()` for names and headlines; `T.fontMono` (DM Mono,
+  own name. Two bundled faces, one job each: `T.fontFamily` (Plus Jakarta
+  Sans) for what you read and press, and semibold and tracked tight
+  through `T.headline()` for names and headlines; `T.fontMono` (Geist Mono,
   `T.number()`) for counts, ages, times and Markdown being written. **No
   serif** (Marco, 2026-12-11) - the first ink round had Instrument Serif
-  for headlines and he turned it down. Bricolage ships as Fontsource's *latin* statics, so
-  anything outside Latin-1 falls back to the platform face. **Workspace and
+  for headlines and he turned it down. Both ship as Fontsource's *latin*
+  statics, so anything outside Latin-1 falls back to the platform face.
+  Shapes are plain rounded blocks with **no borders and no rules** (Marco,
+  2026-12-12): a run of tasks sits on one `T.card` (`_inCard` in
+  `main.dart`), the tick box is a filled square. **Workspace and
   calendar colours are drawn through `T.wsColor(hex)`**, never `parseHex`: it
   snaps any stored hex - every palette this app has had - to the nearest of
   the eight in `T.workspaceColors` (one lightness, one chroma), so nothing

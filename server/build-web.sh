@@ -4,6 +4,8 @@
 #
 #   ./server/build-web.sh                 # build into app/build/web only
 #   ./server/build-web.sh /srv/todo-web   # build, then publish there
+#   ./server/build-web.sh DIR --dart-define=K=V   # anything after DIR goes
+#                                         # to `flutter build web`
 #
 # The sync server serves whatever is in TODO_SYNC_WEB (see WEB_ROOT in
 # config.js) and reads it per request, so publishing is a copy: no restart, and
@@ -46,7 +48,7 @@ echo "==> SQLite WASM + shared worker"
 dart run sqflite_common_ffi_web:setup
 
 echo "==> Building"
-flutter build web --release --no-wasm-dry-run
+flutter build web --release --no-wasm-dry-run "${@:2}"
 
 test -s build/web/sqlite3.wasm
 test -s build/web/sqflite_sw.js

@@ -1814,6 +1814,21 @@ class LocalStore {
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
+  /// Drop every synced row and the cursor, keeping settings - so the
+  /// server address and token stay - and the next sync pulls the server's
+  /// whole account afresh. Only the dev site calls it, when a new snapshot
+  /// of the live database has been put behind it (`TODO_SNAPSHOT` in
+  /// `main()`, `server/deploy-dev.sh`); rows written here since the last
+  /// snapshot are thrown away with the rest, which is the point.
+  Future<void> forgetSyncedRows() async {
+    await _db.transaction((txn) async {
+      for (final table in _tables) {
+        await txn.delete(table);
+      }
+      await txn.delete('sync_state', where: 'key = ?', whereArgs: ['cursor']);
+    });
+  }
+
   /// Rows changed locally since the last accepted push.
   Future<Map<String, List<Map<String, Object?>>>> dirtyRows() async {
     final out = <String, List<Map<String, Object?>>>{};

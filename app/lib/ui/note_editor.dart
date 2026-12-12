@@ -5,7 +5,7 @@
 // (selection handles, the IME, a phone's keyboard, undo) keeps working, and
 // what is added sits around it rather than replacing it:
 //
-//   - **Monospaced**, in DM Mono (bundled, [T.fontMono]): what is typed here
+//   - **Monospaced**, in Geist Mono (bundled, [T.fontMono]): what is typed here
 //     is Markdown, and its indents and markers line up in a fixed pitch.
 //   - **Lists continue and Tab nests them** (markdown_editing.dart).
 //   - **Ctrl+F / Ctrl+H find and replace**, in a bar over the field. Matches

@@ -239,30 +239,32 @@ class _ParkedPanelState extends State<ParkedPanel>
 
   Widget _list() {
     return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: T.s2),
       children: [
-        for (final (i, g) in widget.groups.indexed) ...[
-          if (i > 0) const ListRule(),
-          _Group(
-            group: g,
-            tasks: widget.parked[g.uuid] ?? const [],
-            accent: widget.accent,
-            open: _open.contains(g.uuid),
-            adding: _adding.contains(g.uuid),
-            onStartAdd: () => setState(() => _adding.add(g.uuid)),
-            onStopAdd: () => setState(() => _adding.remove(g.uuid)),
-            onToggle: () => setState(
-              () => _open.contains(g.uuid)
-                  ? _open.remove(g.uuid)
-                  : _open.add(g.uuid),
+        for (final g in widget.groups) ...[
+          CardSlice(
+            child: _Group(
+              group: g,
+              tasks: widget.parked[g.uuid] ?? const [],
+              accent: widget.accent,
+              open: _open.contains(g.uuid),
+              adding: _adding.contains(g.uuid),
+              onStartAdd: () => setState(() => _adding.add(g.uuid)),
+              onStopAdd: () => setState(() => _adding.remove(g.uuid)),
+              onToggle: () => setState(
+                () => _open.contains(g.uuid)
+                    ? _open.remove(g.uuid)
+                    : _open.add(g.uuid),
+              ),
+              onUnpark: widget.onUnpark,
+              onComplete: widget.onComplete,
+              onEditTask: widget.onEditTask,
+              onAdd: (text) => widget.onAddTask(g, text),
+              onReview: () => _startReview(g),
+              onEdit: () => widget.onEditGroup(g),
+              onActivate: () => _activate(g),
+              onDrop: widget.onPark == null ? null : (t) => _park(g, t),
             ),
-            onUnpark: widget.onUnpark,
-            onComplete: widget.onComplete,
-            onEditTask: widget.onEditTask,
-            onAdd: (text) => widget.onAddTask(g, text),
-            onReview: () => _startReview(g),
-            onEdit: () => widget.onEditGroup(g),
-            onActivate: () => _activate(g),
-            onDrop: widget.onPark == null ? null : (t) => _park(g, t),
           ),
         ],
       ],
@@ -431,7 +433,11 @@ class _Group extends StatelessWidget {
                     group.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: T.headline(size: T.fsHead, color: due ? tint : T.text, height: 1.25),
+                    style: T.headline(
+                      size: T.fsHead,
+                      color: due ? tint : T.text,
+                      height: 1.25,
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -501,10 +507,6 @@ class _Group extends StatelessWidget {
         ),
         if (open)
           for (final t in tasks) ...[
-            const Padding(
-              padding: EdgeInsets.only(left: _indent - T.s4),
-              child: ListRule(),
-            ),
             _ParkedRow(
               task: t,
               accent: accent,
@@ -518,10 +520,6 @@ class _Group extends StatelessWidget {
           // own contents rather than above them, so it reads as the end of
           // this list and not as a second add field competing with the one at
           // the top of the window.
-          const Padding(
-            padding: EdgeInsets.only(left: _indent - T.s4),
-            child: ListRule(),
-          ),
           _AddToShelf(
             group: group,
             accent: accent,
@@ -588,8 +586,7 @@ class _AddToShelf extends StatefulWidget {
 
 class _AddToShelfState extends State<_AddToShelf> {
   final _controller = TextEditingController();
-  late final _focus = FocusNode(onKeyEvent: _onKey)
-    ..addListener(_focusChanged);
+  late final _focus = FocusNode(onKeyEvent: _onKey)..addListener(_focusChanged);
   bool _busy = false;
 
   @override

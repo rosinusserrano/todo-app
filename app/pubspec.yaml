@@ -130,22 +130,22 @@ flutter:
     - assets/sound_pause.ico
     - assets/sound_play.ico
 
-  # Two faces, one job each (see T.fontFamily): Bricolage Grotesque for
-  # text and headlines (semibold), DM Mono for numbers, labels and Markdown
-  # being written. No serif. SIL
-  # Open Font License, which travels with them (assets/fonts/*-OFL.txt).
+  # Two faces, one job each (see T.fontFamily): Plus Jakarta Sans for text
+  # and (semibold) headlines, Geist Mono for numbers, labels and Markdown
+  # being written. No serif. SIL Open Font License, which travels with them
+  # (assets/fonts/*-OFL.txt).
   fonts:
-    - family: Bricolage Grotesque
+    - family: Plus Jakarta Sans
       fonts:
-        - asset: assets/fonts/BricolageGrotesque-Regular.ttf
-        - asset: assets/fonts/BricolageGrotesque-Medium.ttf
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/BricolageGrotesque-SemiBold.ttf
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
           weight: 600
-    - family: DM Mono
+    - family: Geist Mono
       fonts:
-        - asset: assets/fonts/DMMono-Regular.ttf
-        - asset: assets/fonts/DMMono-Medium.ttf
+        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/GeistMono-Medium.ttf
           weight: 500
 
   # An image asset can refer to one or more resolution-specific "variants", see

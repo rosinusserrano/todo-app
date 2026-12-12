@@ -126,6 +126,14 @@ Future<void> main() async {
 
   final store = await LocalStore.open(seedWorkspace: false);
 
+  // The dev site (todo-dev) is built with the stamp of the live-database
+  // copy behind it, and a new stamp means a new copy: start from it.
+  const snapshot = String.fromEnvironment('TODO_SNAPSHOT');
+  if (snapshot.isNotEmpty && await store.setting('dev:snapshot') != snapshot) {
+    await store.forgetSyncedRows();
+    await store.setSetting('dev:snapshot', snapshot);
+  }
+
   // Before the first read, so the Tauri-era history is already there when the
   // UI paints rather than appearing a frame later. It is a no-op on every
   // launch after the first.
@@ -4013,8 +4021,9 @@ class _WidgetShellState extends State<WidgetShell>
             key: key,
             task: t,
             accent: ws,
-            // No rule against a project's block: the block is its own edge.
-            divider: i < rows.length - 1 && rows[i + 1] is Task,
+            // No rules: a run of tasks is one card (CardSlice), and the
+            // card is the edge.
+            divider: false,
             stale: s.isStale(t),
             onComplete: () => s.completeTask(t),
             onDelete: () => s.deleteTask(t),
@@ -4074,6 +4083,13 @@ class _WidgetShellState extends State<WidgetShell>
           ),
         );
 
+        // A run of tasks is one card; a project between two runs is a
+        // block of its own, with the gap the last slice leaves under it.
+        final card = CardSlice(
+          first: i == 0 || rows[i - 1] is! Task,
+          last: i == rows.length - 1 || rows[i + 1] is! Task,
+          child: row,
+        );
         return KeyedSubtree(
           key: ValueKey(t.uuid),
           // The whole row is the grip on touch. Safe to take the long press
@@ -4081,8 +4097,8 @@ class _WidgetShellState extends State<WidgetShell>
           // bar) and, where there is something beside the list, a *horizontal*
           // drag - and that one never happens on a screen this narrow.
           child: _layout.touch
-              ? ReorderableDelayedDragStartListener(index: i, child: row)
-              : row,
+              ? ReorderableDelayedDragStartListener(index: i, child: card)
+              : card,
         );
       },
     );
@@ -4133,60 +4149,64 @@ class _WidgetShellState extends State<WidgetShell>
                   ),
                 )
               : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: T.s2),
                   itemCount: s.historyTasks.length,
                   itemBuilder: (context, i) {
                     final t = s.historyTasks[i];
-                    // The same row shape as the list it came from - content
-                    // at T.s4, a rule between - minus the strike-through:
+                    // The same shape as the list it came from - one card,
+                    // no rules - minus the strike-through:
                     // everything in History is done, so crossing each one out
                     // said the one thing the title already says, on every row.
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (i > 0) const ListRule(),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            T.s4,
-                            T.s3,
-                            T.s4,
-                            T.s3,
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  t.text,
-                                  style: const TextStyle(
-                                    fontSize: T.fsBody,
-                                    color: T.muted,
-                                    height: 1.35,
+                    return CardSlice(
+                      first: i == 0,
+                      last: i == s.historyTasks.length - 1,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              T.s4,
+                              T.s3,
+                              T.s4,
+                              T.s3,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    t.text,
+                                    style: const TextStyle(
+                                      fontSize: T.fsBody,
+                                      color: T.muted,
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              // The only place a repeat with no open
-                              // occurrence can be reached. A
-                              // completion-anchored task is invisible between
-                              // being ticked and coming back, and a scheduled
-                              // one is invisible until its lead - so without
-                              // this the way to stop a repeat would be to wait
-                              // for it to come round again.
-                              if (t.recur != null) _stopRepeatingButton(t),
-                              const SizedBox(width: T.s2),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  _formatWhen(t.completedAt),
-                                  style: const TextStyle(
-                                    fontSize: T.fsMeta,
-                                    color: T.muted,
+                                // The only place a repeat with no open
+                                // occurrence can be reached. A
+                                // completion-anchored task is invisible between
+                                // being ticked and coming back, and a scheduled
+                                // one is invisible until its lead - so without
+                                // this the way to stop a repeat would be to wait
+                                // for it to come round again.
+                                if (t.recur != null) _stopRepeatingButton(t),
+                                const SizedBox(width: T.s2),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    _formatWhen(t.completedAt),
+                                    style: const TextStyle(
+                                      fontSize: T.fsMeta,
+                                      color: T.muted,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     );
                   },
                 ),

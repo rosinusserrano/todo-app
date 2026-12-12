@@ -92,12 +92,24 @@ class OverdueView extends StatelessWidget {
                             ? null
                             : () => onOpenList(uuid),
                       ),
-                      for (final (j, t) in rows.indexed)
-                        buildRow(
-                          t,
-                          listOf(uuid)?.color ?? T.muted,
-                          j < rows.length - 1,
+                      // A section's rows on one card, as on the list.
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(T.radius),
+                        child: ColoredBox(
+                          color: T.card,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final t in rows)
+                                buildRow(
+                                  t,
+                                  listOf(uuid)?.color ?? T.muted,
+                                  false,
+                                ),
+                            ],
+                          ),
                         ),
+                      ),
                     ],
                   ],
                 ),

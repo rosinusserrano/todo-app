@@ -754,6 +754,9 @@ class AppState extends ChangeNotifier {
     // of the things that changes what a live block still has left on it, and
     // the banner has to be right whether or not the session view is open.
     await refreshSessions();
+    // Global like the thoughts, and small: read on every refresh so one made
+    // on the phone is on home here after the next sync.
+    pings = await _store.pings();
     // Every task mutation and every merge from sync lands here, which makes
     // this the one place the OS schedule can be kept honest.
     await _rescheduleNotifications();
@@ -774,6 +777,7 @@ class AppState extends ChangeNotifier {
       await _store.pendingReminders(),
       thoughts: await _store.pendingThoughtReminders(),
       reviews: await _store.pendingGroupReviews(),
+      pings: pings,
       events: await _store.upcomingEvents(),
       calendars: {for (final c in await _store.calendars()) c.uuid: c},
       countdown: countdown,
@@ -2038,6 +2042,61 @@ class AppState extends ChangeNotifier {
     );
     await refreshThoughts();
     if (remindAt != null) await _rescheduleNotifications();
+    _mutated();
+  }
+
+  /// Timed notifications (Marco, 2026-12-14), every one, in order of when
+  /// each first goes off. See [Ping]. Shown on home ([upcomingPings]).
+  List<Ping> pings = const [];
+
+  /// The pings still to go off, soonest first, with when each next does.
+  List<(Ping, DateTime)> upcomingPings([DateTime? now]) {
+    final at = now ?? DateTime.now();
+    final out = [
+      for (final p in pings)
+        if (p.nextAfter(at) case final next?) (p, next),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    return out;
+  }
+
+  /// A new ping, or ([uuid] given) a changed one.
+  Future<void> savePing(
+    String text,
+    DateTime at, {
+    String? recur,
+    String? uuid,
+  }) async {
+    final words = text.trim();
+    final old = uuid == null
+        ? null
+        : pings.where((p) => p.uuid == uuid).firstOrNull;
+    final stamp = nowStamp();
+    await _store.putPing(
+      old == null
+          ? Ping(
+              uuid: newId(),
+              text: words,
+              at: reminderStamp(at),
+              recur: recur,
+              createdAt: stamp,
+              updatedAt: stamp,
+            )
+          : old.copyWith(
+              text: words,
+              at: reminderStamp(at),
+              recur: recur,
+              clearRecur: recur == null,
+              updatedAt: stamp,
+            ),
+    );
+    await refreshTasks();
+    _mutated();
+  }
+
+  Future<void> deletePing(Ping p) async {
+    final stamp = nowStamp();
+    await _store.putPing(p.copyWith(deletedAt: stamp, updatedAt: stamp));
+    await refreshTasks();
     _mutated();
   }
 

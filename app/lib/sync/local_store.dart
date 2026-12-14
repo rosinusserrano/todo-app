@@ -65,6 +65,7 @@ class LocalStore {
     'collections',
     'collection_fields',
     'collection_entries',
+    'pings',
   ];
 
   /// [singleInstance] false forces a genuinely new database rather than a
@@ -87,7 +88,7 @@ class LocalStore {
     final db = await databaseFactory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 25,
+        version: 26,
         onCreate: (db, version) =>
             _create(db, version, seedWorkspace: seedWorkspace),
         onUpgrade: _upgrade,
@@ -322,6 +323,12 @@ class LocalStore {
       await db.update('sync_state', {'value': '0'},
           where: 'key = ?', whereArgs: ['cursor']);
     }
+    if (from < 26) {
+      // Timed notifications (Ping), protocol 11. A new table and nothing to
+      // backfill; no cursor reset, since no older server has the table to
+      // have held anything back.
+      await db.execute(_pingsTable);
+    }
   }
 
   /// Collapse every seeded "Tasks" workspace onto [defaultWorkspaceUuid].
@@ -468,6 +475,20 @@ class LocalStore {
 
   /// The shopping list (v17). Nullable for the reason [_calendarFeedsTable]
   /// is.
+  // IF NOT EXISTS: a test fixture rolled back from a fresh database to an
+  // older version still has it, and the v26 step must not trip on that.
+  static const _pingsTable = '''
+      CREATE TABLE IF NOT EXISTS pings (
+        uuid       TEXT PRIMARY KEY,
+        text       TEXT NOT NULL DEFAULT '',
+        at         TEXT NOT NULL,
+        recur      TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT,
+        dirty      INTEGER NOT NULL DEFAULT 1
+      )''';
+
   static const _listsTable = '''
       CREATE TABLE lists (
         uuid        TEXT PRIMARY KEY,
@@ -778,6 +799,7 @@ class LocalStore {
     await db.execute(_collectionsTable);
     await db.execute(_collectionFieldsTable);
     await db.execute(_collectionEntriesTable);
+    await db.execute(_pingsTable);
 
     await db.execute('''
       CREATE TABLE side_thoughts (
@@ -1609,6 +1631,18 @@ class LocalStore {
   Future<void> putTask(Task t) => put('tasks', t);
   Future<void> putWorkspace(Workspace w) => put('workspaces', w);
   Future<void> putThought(SideThought s) => put('side_thoughts', s);
+  Future<void> putPing(Ping p) => put('pings', p);
+
+  /// Every timed notification, live ones only, in order of when each was
+  /// first set to go off.
+  Future<List<Ping>> pings() async {
+    final rows = await _db.query(
+      'pings',
+      where: 'deleted_at IS NULL',
+      orderBy: 'at',
+    );
+    return rows.map(Ping.fromMap).toList();
+  }
 
   // ------------------------------------------------------------------ blobs
 

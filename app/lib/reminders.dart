@@ -23,6 +23,7 @@ class ReminderService {
     required this.onDue,
     this.onThoughtsDue,
     this.onReviewsDue,
+    this.onPingsDue,
     this.onTick,
     Duration? interval,
   }) : _interval = interval ?? const Duration(seconds: 20);
@@ -46,6 +47,17 @@ class ReminderService {
   /// dock's dot already says it is waiting. The key carries when the shelf
   /// was last reviewed, so reviewing it starts a new one.
   final Future<void> Function(List<ParkedGroup> due)? onReviewsDue;
+
+  /// Timed notifications ([Ping]) whose time came, each with the occurrence
+  /// that did. A ping writes nothing when it goes off, so what has been said
+  /// is a clock rather than a set of keys: every occurrence after the last
+  /// check (a device-local setting, so a restart does not repeat one) and
+  /// up to now, but none older than [pingGrace] - a phone's ping that
+  /// synced to a desktop that was off all day is not news by evening.
+  final Future<void> Function(List<(Ping, DateTime)> due)? onPingsDue;
+
+  static const pingGrace = Duration(hours: 12);
+  static const _kPingsChecked = 'reminders:pings-checked';
 
   /// Called on every tick, due reminders or not.
   ///
@@ -87,8 +99,9 @@ class ReminderService {
         ? const <ParkedGroup>[]
         : await _store.dueGroupReviews(now);
     String reviewKey(ParkedGroup g) => '${g.uuid}:${g.lastReviewedAt ?? ''}';
-    final announcedReviews =
-        onReviewsDue == null ? <String>{} : await _announcedReviews();
+    final announcedReviews = onReviewsDue == null
+        ? <String>{}
+        : await _announcedReviews();
     final freshReviews = reviews
         .where((g) => !announcedReviews.contains(reviewKey(g)))
         .toList();
@@ -112,9 +125,27 @@ class ReminderService {
     _announced.addAll(fresh.map((t) => t.uuid));
     _announced.addAll(freshThoughts.map((t) => t.uuid));
 
+    if (onPingsDue != null) await _pings(now ?? DateTime.now());
+
     if (fresh.isNotEmpty) await onDue(fresh);
     if (freshThoughts.isNotEmpty) await onThoughtsDue!(freshThoughts);
     if (freshReviews.isNotEmpty) await onReviewsDue!(freshReviews);
+  }
+
+  Future<void> _pings(DateTime now) async {
+    final floor = now.subtract(pingGrace);
+    final raw = await _store.setting(_kPingsChecked);
+    var since = raw == null ? null : DateTime.tryParse(raw);
+    // Never checked on this device: from now on, not from the past.
+    since ??= now;
+    if (since.isBefore(floor)) since = floor;
+    if (since.isAfter(now)) since = now;
+    await _store.setSetting(_kPingsChecked, now.toUtc().toIso8601String());
+    final due = <(Ping, DateTime)>[
+      for (final p in await _store.pings())
+        for (final at in p.occurrencesIn(since, now)) (p, at),
+    ];
+    if (due.isNotEmpty) await onPingsDue!(due);
   }
 
   static const _kReviewsAnnounced = 'reminders:reviews-announced';

@@ -218,14 +218,24 @@ function firstStep(anchor, rule, from) {
 
 /** Starts of the occurrences of a stored event that begin in (from, to]. */
 function startsIn(ev, from, to) {
-  const anchor = new Date(ev.start_at);
+  return occurrencesIn(ev.start_at, ev.recur, from, to);
+}
+
+/** The occurrences in (from, to] of a series first at [stamp] repeating by
+ *  [recur] - a calendar event's starts, a ping's times. A rule this does not
+ *  know reads as a one-off. `Ping.occurrencesIn` in models.dart is the
+ *  client's half. */
+export function occurrencesIn(stamp, recur, from, to, { anchorIsFirst = true } = {}) {
+  const anchor = new Date(stamp);
   if (Number.isNaN(anchor.getTime())) return [];
-  const rule = EVENT_RULES.includes(ev.recur) ? ev.recur : null;
+  const rule = EVENT_RULES.includes(recur) ? recur : null;
   if (!rule) return anchor > from && anchor <= to ? [anchor] : [];
 
   const out = [];
   for (let n = firstStep(anchor, rule, from), i = 0; i < 1000; n++, i++) {
-    const at = n === 0 ? anchor : nth(anchor, rule, n);
+    // A ping counts its first from the rule too (anchorIsFirst false): a
+    // weekday one set for a Sunday starts on the Monday, as Ping does.
+    const at = n === 0 && anchorIsFirst ? anchor : nth(anchor, rule, n);
     if (!at || at > to) break;
     if (at > from) out.push(at);
   }
@@ -369,6 +379,25 @@ export function dueNotifications(db, userId, from, to) {
       title: 'Time to review',
       body: `"${g.title}" is due for a look`,
     });
+  }
+
+  // A timed notification (a ping): its words, at each occurrence. Nothing is
+  // written when one goes off, so the key carries the occurrence.
+  const pings = db
+    .prepare(
+      `SELECT uuid, text, at, recur FROM pings
+       WHERE user_id = ? AND deleted_at IS NULL AND at IS NOT NULL`
+    )
+    .all(userId);
+  for (const p of pings) {
+    for (const at of occurrencesIn(p.at, p.recur, from, to, { anchorIsFirst: false })) {
+      out.push({
+        at,
+        key: `ping:${p.uuid}:${at.toISOString()}`,
+        title: p.text || 'Reminder',
+        body: hhmm(at),
+      });
+    }
   }
 
   const calendars = new Map(

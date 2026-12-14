@@ -78,5 +78,8 @@
 //      ROW_SINCE. MIN_CLIENT stays 1.
 //  10  `workspaces.stale_days`, a workspace's automatic overdue, in
 //      COLUMN_SINCE on 5's terms. MIN_CLIENT stays 1.
-export const PROTOCOL = 10;
+//  11  `pings`, timed notifications, a new table in TABLE_SINCE: not sent to
+//      a client below 11, and not pushed by an 11 client to a server below
+//      it. MIN_CLIENT stays 1.
+export const PROTOCOL = 11;
 export const MIN_CLIENT = 1;

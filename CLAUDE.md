@@ -1125,6 +1125,33 @@ things are load-bearing:
   call `leaveHome`, so every way somewhere leaves it without having to
   remember to. Same structural rule as the quick-add commit.
 
+### Timed notifications (`Ping` in `models.dart`)
+
+Words and a time, optionally repeating (Marco, 2026-12-14): ＋ → *Notify
+me*, listed on home. Table `pings` (client v26, protocol 11, `TABLE_SINCE`).
+Load-bearing:
+
+- **One row, expanded on the way out**, like a repeating calendar event:
+  `at` is the first time, `Recur.nth` counts the rest, **nothing is written
+  when one fires**. So no device advances it, and every side computes the
+  same instants. `Ping.occurrencesIn` / `upcoming` and `occurrencesIn` in
+  `push.js` (with `anchorIsFirst: false`) are the pair - change one and
+  change the other. The first occurrence is `nth(0)`, not the stored
+  instant: a weekday ping set for a Sunday starts on the Monday.
+- **Who says it**: the server's push on the web (key per occurrence), the
+  OS on a phone (`NotificationService.reschedule` hands over the next
+  `pingsAhead` of each, since a repeat has no write to reschedule on), and
+  the poll on a desktop - a toast on Windows. The poll remembers **a
+  clock, not keys** (`reminders:pings-checked`, device-local): every
+  occurrence after the last check, none older than `pingGrace`.
+- **The pane is `ThoughtSheet`** with `onAddPing` (the time is required,
+  a ↻ picks the repeat) and `initialText` / `initialAt` / `initialRecur`
+  to edit - the "a copy would drift" rule again. `_pingCapture` is in every
+  place `_thoughtCapture` is: the Esc ladder, `_clearOverlays`, and the
+  "something is being written" guards.
+- `AppState.pings` is read in `refreshTasks` (global, small), and
+  `upcomingPings` is what home draws.
+
 ### The timer (`app/lib/countdown.dart`, `app/lib/ui/timer_view.dart`)
 
 One countdown, **device-local** (`settings` key `timer`, JSON), with a view of

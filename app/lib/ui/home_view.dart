@@ -11,11 +11,15 @@
 //
 // Flat blocks in the workspace colour with `T.inkOn` text, no border - the
 // look the dock's workspace segment already has, at the size of a tile.
+//
+// Under the squares, the timed notifications still to go off (Marco,
+// 2026-12-14): soonest first, a tap edits one, the × deletes it.
 
 import 'package:flutter/material.dart';
 
 import '../sync/models.dart';
 import '../theme.dart';
+import 'list_rule.dart';
 import 'overdue.dart';
 import 'overdue_view.dart';
 
@@ -36,9 +40,18 @@ class HomeView extends StatelessWidget {
     this.overdueOf,
     this.overdueCounts = const {},
     this.onOpenOverdue,
+    this.pings = const [],
+    this.onOpenPing,
+    this.onDeletePing,
   });
 
   final List<Workspace> workspaces;
+
+  /// The pings still to go off, each with when it next does
+  /// ([AppState.upcomingPings]).
+  final List<(Ping, DateTime)> pings;
+  final ValueChanged<Ping>? onOpenPing;
+  final ValueChanged<Ping>? onDeletePing;
 
   /// Opens the overdue list (overdue_view.dart). Null draws no strip.
   final VoidCallback? onOpenOverdue;
@@ -68,26 +81,43 @@ class HomeView extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             final columns = columnsFor(box.maxWidth - 2 * T.s3);
-            final grid = GridView.count(
-              padding: EdgeInsets.fromLTRB(
-                T.s3,
-                onOpenOverdue == null ? T.s3 : T.s2,
-                T.s3,
-                T.s4,
-              ),
-              crossAxisCount: columns,
-              mainAxisSpacing: T.s2,
-              crossAxisSpacing: T.s2,
-              children: [
-                for (final w in workspaces)
-                  _Square(
-                    workspace: w,
-                    projects: projectsOf(w.uuid),
-                    openCounts: openCounts,
-                    overdue: overdueOf?.call(w.uuid) ?? 0,
-                    overdueCounts: overdueCounts,
-                    onOpen: () => onOpen(w),
-                    onOpenProject: onOpenProject,
+            final grid = CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    T.s3,
+                    onOpenOverdue == null ? T.s3 : T.s2,
+                    T.s3,
+                    T.s4,
+                  ),
+                  sliver: SliverGrid.count(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: T.s2,
+                    crossAxisSpacing: T.s2,
+                    children: [
+                      for (final w in workspaces)
+                        _Square(
+                          workspace: w,
+                          projects: projectsOf(w.uuid),
+                          openCounts: openCounts,
+                          overdue: overdueOf?.call(w.uuid) ?? 0,
+                          overdueCounts: overdueCounts,
+                          onOpen: () => onOpen(w),
+                          onOpenProject: onOpenProject,
+                        ),
+                    ],
+                  ),
+                ),
+                if (pings.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(T.s3, 0, T.s3, T.s4),
+                    sliver: SliverToBoxAdapter(
+                      child: _Pings(
+                        pings: pings,
+                        onOpen: onOpenPing,
+                        onDelete: onDeletePing,
+                      ),
+                    ),
                   ),
               ],
             );
@@ -215,10 +245,7 @@ class _SquareState extends State<_Square> {
                       if (more > 0)
                         Padding(
                           padding: const EdgeInsets.only(top: 2, left: T.s1),
-                          child: Text(
-                            '+$more more',
-                            style: T.number(),
-                          ),
+                          child: Text('+$more more', style: T.number()),
                         ),
                     ],
                   ),
@@ -278,15 +305,132 @@ class _ProjectLine extends StatelessWidget {
                   style: TextStyle(fontSize: T.fsLabel, color: ink),
                 ),
               ),
-              if (open > 0)
-                Text(
-                  '$open',
-                  style: T.number(),
-                ),
+              if (open > 0) Text('$open', style: T.number()),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The timed notifications still to go off, as one card.
+class _Pings extends StatelessWidget {
+  const _Pings({required this.pings, this.onOpen, this.onDelete});
+
+  final List<(Ping, DateTime)> pings;
+  final ValueChanged<Ping>? onOpen;
+  final ValueChanged<Ping>? onDelete;
+
+  /// "Today 21:00", "Tomorrow 09:00", "Mon 16 Dec 09:00".
+  static String when(DateTime at, [DateTime? now]) {
+    final n = now ?? DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final time = '${two(at.hour)}:${two(at.minute)}';
+    final days = DateTime(
+      at.year,
+      at.month,
+      at.day,
+    ).difference(DateTime(n.year, n.month, n.day)).inDays;
+    if (days == 0) return 'Today $time';
+    if (days == 1) return 'Tomorrow $time';
+    const wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const mo = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${wd[at.weekday - 1]} ${at.day} ${mo[at.month - 1]} $time';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(T.s1, 0, T.s1, T.s2),
+          child: Text(
+            'NOTIFICATIONS',
+            style: T.number(size: T.fsMeta, color: T.muted),
+          ),
+        ),
+        for (final (i, (p, at)) in pings.indexed)
+          CardSlice(
+            first: i == 0,
+            last: i == pings.length - 1,
+            gap: 0,
+            child: InkWell(
+              onTap: onOpen == null ? null : () => onOpen!(p),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(T.s3, T.s2, T.s1, T.s2),
+                child: Row(
+                  children: [
+                    Icon(
+                      p.repeats
+                          ? Icons.repeat_rounded
+                          : Icons.notifications_none_rounded,
+                      size: 15,
+                      color: T.muted,
+                    ),
+                    const SizedBox(width: T.s3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            p.text.isEmpty ? 'Reminder' : p.text,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: T.fsBody,
+                              color: T.text,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            [
+                              when(at),
+                              if (p.repeats) Recur.label(p.recur!),
+                            ].join(' · '),
+                            style: T.number(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (onDelete != null)
+                      Tooltip(
+                        message: 'Delete',
+                        child: InkWell(
+                          onTap: () => onDelete!(p),
+                          borderRadius: BorderRadius.circular(T.radius),
+                          child: const SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: T.muted,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

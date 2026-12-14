@@ -217,6 +217,7 @@ class SyncClient {
         ..remove('collection_fields')
         ..remove('collection_entries');
     }
+    if (server.speaks < kPingsProtocol) outgoing.remove('pings');
     if (server.speaks < kExceptionsProtocol) {
       outgoing['calendar_events']
           ?.removeWhere((row) => row['series_uuid'] != null);

@@ -62,7 +62,10 @@
 ///
 /// 10 added `workspaces.stale_days`, a workspace's automatic overdue, on 5's
 /// terms.
-const kSyncProtocol = 10;
+///
+/// 11 added `pings`, timed notifications, a table of its own
+/// ([kPingsProtocol]).
+const kSyncProtocol = 11;
 
 /// The first server wire that keeps an exception row as one - and a list's
 /// section heading as a heading.
@@ -76,6 +79,9 @@ const kListsProtocol = 3;
 
 /// The first server wire that has the three collection tables.
 const kCollectionsProtocol = 4;
+
+/// The first server wire that has `pings`.
+const kPingsProtocol = 11;
 
 /// The oldest server wire this build can still talk to correctly.
 ///

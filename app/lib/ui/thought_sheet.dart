@@ -56,12 +56,18 @@
 // "keys when leaving" (task_keywords.dart; workspaces are not read, a thought
 // has none). The bell beside the mic picks one by hand, which outranks the
 // words; the line's × takes the words back into the text.
+//
+// **A timed notification is this pane too** ([ThoughtSheet.onAddPing], Marco
+// 2026-12-14): the same words-and-a-time, read the same way, but the time is
+// required (Save without one opens the bell's menu) and a ↻ beside the bell
+// picks a repeat. Given [ThoughtSheet.initialText] and the rest it edits one.
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../sync/models.dart' show Recur;
 import '../task_keywords.dart';
 import '../theme.dart';
 import '../voice_clip.dart';
@@ -83,7 +89,24 @@ class ThoughtSheet extends StatefulWidget {
     this.enterSaves = false,
     this.canRecord = false,
     this.canRemind = false,
+    this.onAddPing,
+    this.initialText,
+    this.initialAt,
+    this.initialRecur,
   });
+
+  /// Makes this the timed-notification pane: Save hands the words, the time
+  /// (required) and the repeat (one of [Recur.rules], or null) here instead
+  /// of to [onAdd].
+  final Future<void> Function(String text, DateTime at, String? recur)?
+  onAddPing;
+
+  /// What a ping being edited already says.
+  final String? initialText;
+  final DateTime? initialAt;
+  final String? initialRecur;
+
+  bool get _ping => onAddPing != null;
 
   /// Offer a reminder - read from the words or picked with the bell. Only the
   /// thought pile keeps one; a note on a task is a line of text.
@@ -134,13 +157,52 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
   /// The × on a reminder read from the words: they are text again.
   bool _ignoreWords = false;
 
+  /// A ping's repeat, one of [Recur.rules]; null is once.
+  String? _recur;
+
   final _bellKey = GlobalKey();
+  final _repeatKey = GlobalKey();
+
+  Future<void> _pickRepeat() async {
+    final overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox?;
+    final box = _repeatKey.currentContext?.findRenderObject() as RenderBox?;
+    if (overlay == null || box == null) return;
+    final rect = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+    final chosen = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(rect, Offset.zero & overlay.size),
+      color: T.raised,
+      items: [
+        for (final rule in ['', ...Recur.rules])
+          PopupMenuItem(
+            value: rule,
+            child: Text(
+              rule.isEmpty ? 'Once' : Recur.label(rule),
+              style: TextStyle(
+                fontSize: T.fsMenu,
+                color: (rule.isEmpty ? null : rule) == _recur
+                    ? widget.accent
+                    : T.text,
+              ),
+            ),
+          ),
+      ],
+    );
+    if (chosen != null && mounted) {
+      setState(() => _recur = chosen.isEmpty ? null : chosen);
+    }
+    if (mounted) _focus.requestFocus();
+  }
 
   KeywordParse _parse(String text) => parseTaskKeywords(
     text,
     now: DateTime.now(),
     matchWorkspaces: false,
-    matchDates: widget.canRemind && _remindAt == null && !_ignoreWords,
+    matchDates:
+        (widget.canRemind || widget._ping) &&
+        _remindAt == null &&
+        !_ignoreWords,
   );
 
   /// The reminder the thought would be saved with.
@@ -216,6 +278,9 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialText != null) _controller.text = widget.initialText!;
+    _remindAt = widget.initialAt;
+    _recur = widget.initialRecur;
     // Asked for outright, after the first frame. The field's `autofocus`
     // only takes focus when nothing else in the scope has it, and the shell's
     // own key handler always does - so the pane opened with the caret
@@ -347,11 +412,33 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
     if (!mounted) return;
     final remindAt = _reminder;
     // With the reminder read from the words, the words are out of the text.
-    final text = (remindAt == null ? _controller.text : _controller.parse.title)
-        .trim();
+    final text =
+        (_reminderFromWords ? _controller.parse.title : _controller.text)
+            .trim();
     final clip = _clip;
     if (text.isEmpty && clip == null) {
       if (andClose) widget.onClose();
+      return;
+    }
+    if (widget._ping) {
+      // A ping is a time: without one there is nothing to save yet.
+      if (remindAt == null) return _pickReminder();
+      final recur = _recur;
+      _controller.clear();
+      setState(() {
+        _added++;
+        _remindAt = null;
+        _ignoreWords = false;
+        _recur = null;
+      });
+      _controller.invalidate();
+      await widget.onAddPing!(text, remindAt, recur);
+      if (!mounted) return;
+      if (andClose) {
+        widget.onClose();
+      } else {
+        _focus.requestFocus();
+      }
       return;
     }
     await _player?.stop();
@@ -402,9 +489,31 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
           ),
         ),
       ),
-    if (widget.canRemind)
+    if (widget._ping)
       Tooltip(
-        message: 'Remind me',
+        message: 'Repeat',
+        child: Material(
+          key: _repeatKey,
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _pickRepeat,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                Icons.repeat_rounded,
+                size: 22,
+                color: _recur == null ? T.muted : widget.accent,
+              ),
+            ),
+          ),
+        ),
+      ),
+    if (widget.canRemind || widget._ping)
+      Tooltip(
+        message: widget._ping ? 'When' : 'Remind me',
         child: Material(
           key: _bellKey,
           color: Colors.transparent,
@@ -430,20 +539,22 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
 
   // Chaining, for the case this exists for: somebody lists three books at
   // you and closing between each is three taps you do not have time for.
-  Widget get _saveAnother => Tooltip(
-    message: widget.enterSaves ? 'Ctrl+Enter' : '',
-    child: TextButton(
-      onPressed: () => _submit(andClose: false),
-      style: TextButton.styleFrom(
-        foregroundColor: T.muted,
-        minimumSize: const Size(0, 44),
-      ),
-      child: const Text(
-        'Save & another',
-        style: TextStyle(fontSize: T.fsLabel),
-      ),
-    ),
-  );
+  Widget get _saveAnother => widget.initialText != null
+      ? const SizedBox.shrink()
+      : Tooltip(
+          message: widget.enterSaves ? 'Ctrl+Enter' : '',
+          child: TextButton(
+            onPressed: () => _submit(andClose: false),
+            style: TextButton.styleFrom(
+              foregroundColor: T.muted,
+              minimumSize: const Size(0, 44),
+            ),
+            child: const Text(
+              'Save & another',
+              style: TextStyle(fontSize: T.fsLabel),
+            ),
+          ),
+        );
 
   Widget get _save => FilledButton(
     onPressed: _submit,
@@ -647,7 +758,13 @@ class _ThoughtSheetState extends State<ThoughtSheet> {
                         const SizedBox(width: T.s2),
                         Flexible(
                           child: Text(
-                            'Reminds you ${describeReminder(_reminder!)}',
+                            widget._ping
+                                ? [
+                                    'Notifies you ${describeReminder(_reminder!)}',
+                                    if (_recur != null)
+                                      Recur.label(_recur!).toLowerCase(),
+                                  ].join(', ')
+                                : 'Reminds you ${describeReminder(_reminder!)}',
                             style: const TextStyle(
                               fontSize: T.fsLabel,
                               color: T.text,

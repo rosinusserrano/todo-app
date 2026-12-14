@@ -415,6 +415,11 @@ class _WidgetShellState extends State<WidgetShell>
   /// ui/thought_sheet.dart for why a phone does not get the inline field.
   bool _thoughtCapture = false;
 
+  /// The timed-notification pane ([_openPingCapture]): open, and the ping it
+  /// edits (null for a new one).
+  bool _pingCapture = false;
+  Ping? _pingEditing;
+
   /// The task a line is being added to, from the home-screen quick action.
   /// Null the rest of the time, which is nearly always: this is one field
   /// opened from outside the app and closed again.
@@ -526,6 +531,19 @@ class _WidgetShellState extends State<WidgetShell>
         await _onReviewDue(due.first.workspaceUuid);
       }
     },
+    // A ping on a desktop: a toast on Windows, and elsewhere the window
+    // comes forward on home, where the pings are listed. A phone has the
+    // OS's notification and the web the server's push, so nothing here.
+    onPingsDue: (due) async {
+      if (NotificationService.toastsFromPoll) {
+        await widget.notifications.showDue(pings: due);
+      } else if (isDesktop) {
+        await _surfaceWindow();
+        if (mounted && !_adding && !_thoughtCapture && !_pingCapture) {
+          await _dockToHome();
+        }
+      }
+    },
     onTick: _onTick,
   );
 
@@ -627,6 +645,7 @@ class _WidgetShellState extends State<WidgetShell>
     widget.notifications.onEventTapped = _openTappedEvent;
     widget.notifications.onThoughtTapped = (_) => _onThoughtReminderDue();
     widget.notifications.onTimerTapped = () => _onCountdownUp();
+    widget.notifications.onPingTapped = (_) => _dockToHome();
     widget.notifications.onReviewTapped = (uuid) async {
       final g = await s.store.groupByUuid(uuid);
       if (g != null) await _onReviewDue(g.workspaceUuid);
@@ -734,7 +753,11 @@ class _WidgetShellState extends State<WidgetShell>
       return;
     }
     if (ModalRoute.of(context)?.isCurrent == false) return;
-    if (_adding || _thoughtCapture || _noteOn != null || _focusThoughtOpen) {
+    if (_adding ||
+        _thoughtCapture ||
+        _pingCapture ||
+        _noteOn != null ||
+        _focusThoughtOpen) {
       return;
     }
     if (s.focusTask != null) return;
@@ -1154,7 +1177,7 @@ class _WidgetShellState extends State<WidgetShell>
   Future<void> _onThoughtReminderDue() async {
     await _surfaceWindow();
     if (!mounted) return;
-    if (_adding || _thoughtCapture || _noteEditing) return;
+    if (_adding || _thoughtCapture || _pingCapture || _noteEditing) return;
     if (s.focusTask != null) await _exitFocus();
     if (!mounted || s.showThoughts) return;
     await _dockToView(WorkspaceView.thoughts);
@@ -1166,7 +1189,7 @@ class _WidgetShellState extends State<WidgetShell>
   Future<void> _onReviewDue(String workspaceUuid) async {
     await _surfaceWindow();
     if (!mounted) return;
-    if (_adding || _thoughtCapture || _noteEditing) return;
+    if (_adding || _thoughtCapture || _pingCapture || _noteEditing) return;
     if (s.focusTask != null) await _exitFocus();
     if (!mounted) return;
     if (s.currentWorkspaceUuid != workspaceUuid) {
@@ -1451,6 +1474,7 @@ class _WidgetShellState extends State<WidgetShell>
     widget.notifications.onThoughtTapped = null;
     widget.notifications.onReviewTapped = null;
     widget.notifications.onTimerTapped = null;
+    widget.notifications.onPingTapped = null;
     _countdownAlarm?.cancel();
     _reminders.dispose();
     if (isDesktop) {
@@ -1867,6 +1891,8 @@ class _WidgetShellState extends State<WidgetShell>
             // What was typed stays unsaved, as with the ✕: Esc is "never
             // mind", and Enter is right there for "keep it".
             _finishThoughtCapture();
+          } else if (_pingCapture) {
+            _closePingCapture();
           } else if (_noteOn != null) {
             _closeNoteOn();
           } else if (_settingsOpen) {
@@ -2045,6 +2071,31 @@ class _WidgetShellState extends State<WidgetShell>
             canRecord: true,
             canRemind: true,
           ),
+        ),
+
+        // The same pane again, for a timed notification: the words and a
+        // time (required), and a repeat.
+        SheetTransition(
+          open: _pingCapture,
+          builder: (_) {
+            final edit = _pingEditing;
+            return ThoughtSheet(
+              // Keyed on what it edits, so opening another starts fresh.
+              key: ValueKey('ping-${edit?.uuid}'),
+              accent: T.accent,
+              glyph: '🔔',
+              title: edit == null ? 'Notify me' : 'Notification',
+              hint: 'What, and when - "call Anna tomorrow 9:00"',
+              initialText: edit?.text,
+              initialAt: edit?.nextAfter(DateTime.now()) ?? edit?.atTime,
+              initialRecur: edit?.recur,
+              onAdd: (_, _, _) async {},
+              onAddPing: (text, at, recur) =>
+                  s.savePing(text, at, recur: recur, uuid: edit?.uuid),
+              onClose: _closePingCapture,
+              enterSaves: !_layout.touch,
+            );
+          },
         ),
 
         // The same pane, pointed at a task's notes instead of the pile. The
@@ -2406,6 +2457,10 @@ class _WidgetShellState extends State<WidgetShell>
       _closeThoughtCapture();
       return true;
     }
+    if (_pingCapture) {
+      _closePingCapture();
+      return true;
+    }
     if (_noteOn != null) {
       _closeNoteOn();
       return true;
@@ -2515,6 +2570,18 @@ class _WidgetShellState extends State<WidgetShell>
     setState(() => _thoughtCapture = false);
   }
 
+  /// The ＋'s *Notify me*, and a ping's row on home ([edit]).
+  void _openPingCapture([Ping? edit]) {
+    _exitFocus();
+    if (isWeb && _layout.touch) primeWebKeyboard();
+    setState(() {
+      _pingCapture = true;
+      _pingEditing = edit;
+    });
+  }
+
+  void _closePingCapture() => setState(() => _pingCapture = false);
+
   Future<void> _openSettings() async {
     _closeSound();
     if (s.focusTask != null) await _exitFocus();
@@ -2600,6 +2667,9 @@ class _WidgetShellState extends State<WidgetShell>
         openCounts: s.openCounts,
         overdueOf: s.overdueOf,
         overdueCounts: s.overdueCounts,
+        pings: s.upcomingPings(),
+        onOpenPing: _openPingCapture,
+        onDeletePing: s.deletePing,
         onOpen: _dockToWorkspace,
         onOpenProject: (p) async {
           await _dockClear();
@@ -3013,8 +3083,8 @@ class _WidgetShellState extends State<WidgetShell>
           label: '',
           semanticLabel: 'Quick add',
           extent: 56,
-          // The one lime block on screen: writing something down is the
-          // primary act, and lime is what Co-note uses for "this one".
+          // The one chalk block on screen: writing something down is the
+          // primary act.
           fill: T.accent,
           ink: T.inkOn(T.accent),
           onClick: _jumpToAddTask,
@@ -3023,6 +3093,12 @@ class _WidgetShellState extends State<WidgetShell>
               icon: Icons.check_circle_outline_rounded,
               label: 'Add a task',
               onChoose: _jumpToAddTask,
+            ),
+            // A time and some words (Marco, 2026-12-14); listed on home.
+            DockItem(
+              icon: Icons.notifications_none_rounded,
+              label: 'Notify me',
+              onChoose: () => _openPingCapture(),
             ),
             // Nearest the thumb: a thought is the thing that has to be down
             // before it is gone.

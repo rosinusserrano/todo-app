@@ -86,6 +86,9 @@ class NotificationService {
   /// The timer's notification was tapped.
   void Function()? onTimerTapped;
 
+  /// A ping's notification ([Ping]), by its uuid.
+  void Function(String pingUuid)? onPingTapped;
+
   /// Payloads say which kind of row they came from.
   ///
   /// Both live in one notification namespace - `cancelAll` does not know the
@@ -94,6 +97,12 @@ class NotificationService {
   static const _taskPrefix = 'task:';
   static const _eventPrefix = 'event:';
   static const _thoughtPrefix = 'thought:';
+  static const _pingPrefix = 'ping:';
+
+  /// How many of a repeating ping's next occurrences a phone is handed at
+  /// once. The schedule is rewritten whenever the app runs, so this only has
+  /// to cover the days it is not opened; iOS keeps 64 pending at most.
+  static const pingsAhead = 6;
   static const _reviewPrefix = 'review:';
   static const _timerPayload = 'timer:';
 
@@ -186,6 +195,8 @@ class NotificationService {
       onEventTapped?.call(payload.substring(_eventPrefix.length));
     } else if (payload.startsWith(_thoughtPrefix)) {
       onThoughtTapped?.call(payload.substring(_thoughtPrefix.length));
+    } else if (payload.startsWith(_pingPrefix)) {
+      onPingTapped?.call(payload.substring(_pingPrefix.length));
     } else if (payload.startsWith(_reviewPrefix)) {
       onReviewTapped?.call(payload.substring(_reviewPrefix.length));
     } else if (payload.startsWith(_taskPrefix)) {
@@ -220,6 +231,7 @@ class NotificationService {
     List<Task> armed, {
     List<SideThought> thoughts = const [],
     List<ParkedGroup> reviews = const [],
+    List<Ping> pings = const [],
     List<CalendarEvent> events = const [],
     Map<String, Calendar> calendars = const {},
     Countdown? countdown,
@@ -252,6 +264,23 @@ class NotificationService {
       armed = const [];
       thoughts = const [];
       reviews = const [];
+      pings = const [];
+    }
+
+    for (final p in pings) {
+      final times = p.upcoming(now, count: pingsAhead);
+      for (final (i, at) in times.indexed) {
+        await _scheduleOne(
+          id: idFor('ping:${p.uuid}:$i'),
+          title: p.text.isEmpty ? 'Reminder' : p.text,
+          body: _hhmm(at),
+          at: at,
+          now: now,
+          payload: '$_pingPrefix${p.uuid}',
+          channel: _channel,
+          describe: 'ping ${p.uuid}',
+        );
+      }
     }
 
     for (final t in armed) {
@@ -322,10 +351,11 @@ class NotificationService {
 
   /// "14:00 – 15:30", plus the description when there is one. The time is the
   /// part that makes a notification actionable at a glance.
+  static String _hhmm(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
   static String _eventBody(CalendarEvent e) {
-    String hhmm(DateTime d) =>
-        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
-    final when = '${hhmm(e.start)} – ${hhmm(e.end)}';
+    final when = '${_hhmm(e.start)} – ${_hhmm(e.end)}';
     return e.description.isEmpty ? when : '$when · ${e.description}';
   }
 
@@ -381,8 +411,17 @@ class NotificationService {
     List<Task> tasks = const [],
     List<SideThought> thoughts = const [],
     List<ParkedGroup> reviews = const [],
+    List<(Ping, DateTime)> pings = const [],
   }) async {
     if (!supported || !_ready) return;
+    for (final (p, at) in pings) {
+      await _showNow(
+        key: 'ping:${p.uuid}:${at.millisecondsSinceEpoch}',
+        title: p.text.isEmpty ? 'Reminder' : p.text,
+        body: _hhmm(at),
+        payload: '$_pingPrefix${p.uuid}',
+      );
+    }
     if (tasks.isNotEmpty) {
       await _showNow(
         key: 'tasks:${tasks.first.uuid}',

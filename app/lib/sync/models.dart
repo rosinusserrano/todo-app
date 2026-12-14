@@ -1426,6 +1426,154 @@ class VoiceNote {
   }
 }
 
+/// A timed notification (Marco, 2026-12-14): words, a time, and optionally
+/// a repeat - "take the pills, every day at 21:00". Not a task and not a
+/// thought: nothing to tick or resolve, it only says something at a time.
+///
+/// A repeating one is **one row, expanded on the way out**, the way a
+/// repeating calendar event is: [at] is the first occurrence, [Recur.nth]
+/// counts the rest from it, and nothing is written when one fires. So no
+/// device has to advance it, and the server (push.js) and every device
+/// agree on when it goes off with nothing synced between them. A one-off
+/// whose time has passed is simply over.
+class Ping implements SyncRow {
+  @override
+  final String uuid;
+  final String text;
+
+  /// The first occurrence, a UTC instant ([reminderStamp]).
+  final String at;
+
+  /// One of [Recur.rules], or null for a one-off. A rule this build does
+  /// not know reads as a one-off.
+  final String? recur;
+
+  final String createdAt;
+  @override
+  final String updatedAt;
+  @override
+  final String? deletedAt;
+
+  const Ping({
+    required this.uuid,
+    required this.text,
+    required this.at,
+    this.recur,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+
+  @override
+  bool get isDeleted => deletedAt != null;
+
+  DateTime? get atTime => DateTime.tryParse(at)?.toLocal();
+
+  String? get _rule => Recur.rules.contains(recur) ? recur : null;
+
+  bool get repeats => _rule != null;
+
+  /// Occurrences in ([from], [to]], oldest first. Capped, so a minutely
+  /// question about a daily ping from years ago costs a handful of steps.
+  List<DateTime> occurrencesIn(DateTime from, DateTime to) {
+    final anchor = atTime;
+    if (anchor == null) return const [];
+    final rule = _rule;
+    if (rule == null) {
+      return anchor.isAfter(from) && !anchor.isAfter(to) ? [anchor] : const [];
+    }
+    final out = <DateTime>[];
+    for (var n = _firstStep(anchor, rule, from), i = 0; i < 1000; n++, i++) {
+      // nth(0), not the anchor: a weekday ping set for a Sunday starts on
+      // the Monday.
+      final occ = Recur.nth(anchor, rule, n);
+      if (occ == null || occ.isAfter(to)) break;
+      if (occ.isAfter(from)) out.add(occ);
+    }
+    return out;
+  }
+
+  /// The next [count] occurrences after [now].
+  List<DateTime> upcoming(DateTime now, {int count = 1}) {
+    final anchor = atTime;
+    if (anchor == null) return const [];
+    final rule = _rule;
+    if (rule == null) return anchor.isAfter(now) ? [anchor] : const [];
+    final out = <DateTime>[];
+    for (
+      var n = _firstStep(anchor, rule, now), i = 0;
+      i < 2000 && out.length < count;
+      n++, i++
+    ) {
+      final occ = Recur.nth(anchor, rule, n);
+      if (occ == null) break;
+      if (occ.isAfter(now)) out.add(occ);
+    }
+    return out;
+  }
+
+  /// When it next goes off, or null for a one-off that is over.
+  DateTime? nextAfter(DateTime now) {
+    final next = upcoming(now);
+    return next.isEmpty ? null : next.first;
+  }
+
+  /// Steps to skip before looking - an underestimate, so nothing is missed.
+  /// `firstStep` in push.js is the same.
+  static int _firstStep(DateTime anchor, String rule, DateTime from) {
+    final days = from.difference(anchor).inHours / 24;
+    if (days <= 0) return 0;
+    final guess = switch (rule) {
+      Recur.daily => days,
+      Recur.weekly => days / 7,
+      Recur.weekdays => days / 7 * 5,
+      Recur.monthly => days / 31,
+      Recur.yearly => days / 366,
+      _ => 0.0,
+    };
+    return (guess.floor() - 2).clamp(0, 1 << 30);
+  }
+
+  Ping copyWith({
+    String? text,
+    String? at,
+    String? recur,
+    bool clearRecur = false,
+    String? updatedAt,
+    String? deletedAt,
+  }) => Ping(
+    uuid: uuid,
+    text: text ?? this.text,
+    at: at ?? this.at,
+    recur: clearRecur ? null : recur ?? this.recur,
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? nowStamp(),
+    deletedAt: deletedAt ?? this.deletedAt,
+  );
+
+  @override
+  Map<String, Object?> toMap() => {
+    'uuid': uuid,
+    'text': text,
+    'at': at,
+    'recur': recur,
+    'created_at': createdAt,
+    'updated_at': updatedAt,
+    'deleted_at': deletedAt,
+  };
+
+  /// Nullable-tolerant: the server's columns are all nullable.
+  static Ping fromMap(Map<String, Object?> m) => Ping(
+    uuid: m['uuid']! as String,
+    text: (m['text'] as String?) ?? '',
+    at: (m['at'] as String?) ?? (m['updated_at']! as String),
+    recur: m['recur'] as String?,
+    createdAt: (m['created_at'] as String?) ?? m['updated_at']! as String,
+    updatedAt: m['updated_at']! as String,
+    deletedAt: m['deleted_at'] as String?,
+  );
+}
+
 class SideThought implements SyncRow {
   @override
   final String uuid;

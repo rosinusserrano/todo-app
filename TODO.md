@@ -29,6 +29,15 @@ small-to-large. Design for 45-47 and 54 is in `ROADMAP.md` under *Capture
 should be fast*. Dropped from the shelf: "remove concentration sounds" (Marco:
 keep them). Already shipped: "double click TODO WIDGET edits task" (43).
 
+### 85. Timed notifications  `[x]`
+
+Asked 2026-12-14: a notification at a time, without making a thought;
+added from the ＋, inspected on home, optionally recurring.
+
+- [x] **85.1** `Ping` (table `pings`, client v26, protocol 11), the server
+      push, phone scheduling, the Windows toast, ＋ → *Notify me* in
+      `ThoughtSheet`, the list on home.
+
 ### 84. Redesign: "ink"  `[x]`
 
 Asked 2026-12-11: Co-note's look, more modern colours, new fonts and

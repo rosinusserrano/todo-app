@@ -984,6 +984,18 @@ window while it is open.
   shows as "Also open", to merge in or finish. Needs the server updated
   (sync protocol 3); until then the list stays on the device it was written on.
 
+## Timed notifications
+
+**＋ → Notify me**: a line and a time, read from the words the way a thought's
+reminder is ("call Anna tomorrow 9:00", "stretch in 20 minutes") or picked
+with the bell, and the ↻ makes it repeat (every day, every weekday, every
+week, month or year). Save without a time opens the bell's menu. It goes off
+as a notification - the server's push on the web, the phone's own on iOS
+and Android, a toast on Windows - and says nothing else: there is nothing to
+tick. **Home** lists the ones still to go off under the squares, soonest
+first, with when and how often; a tap edits one, the × deletes it. A one-off
+that has gone off is over. Synced (protocol 11).
+
 ## Timer
 
 **More → Timer** (hover the dock's More, or tap it): one line, said the way
@@ -1741,6 +1753,10 @@ reminders are both there now**, queued for 0.18.0.
 ## Changelog
 
 - **0.29.0** — *(in progress)*
+  - **Timed notifications** (2026-12-14): ＋ → *Notify me*, words and a
+    time and an optional repeat, listed on home (`Ping`, table `pings`,
+    client v26, protocol 11; `push.js`, `NotificationService`,
+    `ReminderService.onPingsDue`).
   - **Shelf reviews are overdue** (2026-12-14): a due review counts with
     the overdue tasks and is a row of the overdue list that opens the
     review (`AppState.overdueReviews`, `ParkedPanel.reviewOnOpen`).

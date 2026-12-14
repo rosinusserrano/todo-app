@@ -411,3 +411,69 @@ test('an occurrence skipped or moved on its own fires as it now is', () => {
   ]);
   assert.deepEqual(keys('2026-10-12T14:55:00Z', '2026-10-12T15:05:00Z'), []);
 });
+
+test('a ping fires at each occurrence of its repeat, and a one-off once', () => {
+  const db = subscribed();
+  const ping = (uuid, text, at, recur, extra = {}) => ({
+    uuid,
+    text,
+    at,
+    recur,
+    created_at: STAMP,
+    updated_at: STAMP,
+    deleted_at: null,
+    ...extra,
+  });
+  sync(
+    db,
+    USER,
+    0,
+    {
+      pings: [
+        ping('daily', 'pills', '2026-10-01T19:00:00Z', 'daily'),
+        ping('once', 'call Anna', '2026-10-10T19:00:00Z', null),
+        ping('gone', 'deleted', '2026-10-10T19:00:00Z', null, { deleted_at: STAMP }),
+        ping('later', 'not yet', '2026-10-11T19:00:00Z', null),
+      ],
+    },
+    11
+  );
+  const window = (s, e) => dueNotifications(db, USER, at(s), at(e));
+
+  const tenth = window('2026-10-10T18:55:00Z', '2026-10-10T19:05:00Z');
+  assert.deepEqual(tenth.map((n) => n.title).sort(), ['call Anna', 'pills']);
+  assert.equal(tenth[0].body, '21:00', 'the time, in local time');
+
+  const eleventh = window('2026-10-11T18:55:00Z', '2026-10-11T19:05:00Z');
+  assert.deepEqual(eleventh.map((n) => n.title).sort(), ['not yet', 'pills']);
+  assert.notEqual(
+    tenth.find((n) => n.title === 'pills').key,
+    eleventh.find((n) => n.title === 'pills').key,
+    'each occurrence is its own send'
+  );
+});
+
+test('pings are not sent to a client below protocol 11', () => {
+  const db = openDb(':memory:');
+  sync(
+    db,
+    USER,
+    0,
+    {
+      pings: [
+        {
+          uuid: 'p',
+          text: 'pills',
+          at: '2026-10-01T19:00:00Z',
+          recur: 'daily',
+          created_at: STAMP,
+          updated_at: STAMP,
+          deleted_at: null,
+        },
+      ],
+    },
+    11
+  );
+  assert.equal(sync(db, USER, 0, {}, 10).changes.pings, undefined);
+  assert.equal(sync(db, USER, 0, {}, 11).changes.pings.length, 1);
+});

@@ -38,6 +38,15 @@ class ReleaseNote {
 /// Newest first.
 const kReleaseNotes = <ReleaseNote>[
   ReleaseNote(
+    id: '2026-12-14b',
+    title: 'Timed notifications',
+    points: [
+      '＋ → Notify me: write what and when ("call Anna tomorrow 9:00") and '
+          'get a notification then - once, or repeating with ↻.',
+      'Home lists the ones still to come; tap one to change it.',
+    ],
+  ),
+  ReleaseNote(
     id: '2026-12-14',
     title: 'Reviews are overdue too',
     points: [

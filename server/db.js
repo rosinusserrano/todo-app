@@ -333,6 +333,22 @@ function init(db) {
       PRIMARY KEY (user_id, uuid)
     );
 
+    -- Timed notifications (client v26, protocol 11): words, a first time and
+    -- an optional repeat rule, expanded on the way out like a calendar
+    -- event's. Nullable for the same reason.
+    CREATE TABLE IF NOT EXISTS pings (
+      uuid       TEXT NOT NULL,
+      user_id    TEXT NOT NULL,
+      text       TEXT,
+      at         TEXT,
+      recur      TEXT,
+      created_at TEXT,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT,
+      seq        INTEGER NOT NULL,
+      PRIMARY KEY (user_id, uuid)
+    );
+
     CREATE INDEX IF NOT EXISTS idx_workspaces_pull     ON workspaces      (user_id, seq);
     CREATE INDEX IF NOT EXISTS idx_tasks_pull           ON tasks           (user_id, seq);
     CREATE INDEX IF NOT EXISTS idx_side_thoughts_pull   ON side_thoughts   (user_id, seq);
@@ -347,6 +363,7 @@ function init(db) {
     CREATE INDEX IF NOT EXISTS idx_collections_pull        ON collections        (user_id, seq);
     CREATE INDEX IF NOT EXISTS idx_collection_fields_pull  ON collection_fields  (user_id, seq);
     CREATE INDEX IF NOT EXISTS idx_collection_entries_pull ON collection_entries (user_id, seq);
+    CREATE INDEX IF NOT EXISTS idx_pings_pull              ON pings              (user_id, seq);
   `);
 
   // `CREATE TABLE IF NOT EXISTS` above does nothing to a database that already
@@ -522,6 +539,7 @@ export const TABLES = {
     'created_at',
   ],
   collection_entries: ['collection_uuid', 'data', 'sort_order', 'created_at'],
+  pings: ['text', 'at', 'recur', 'created_at'],
 };
 
 // What a client on an older protocol does not have, and so must not be sent.
@@ -545,6 +563,7 @@ const TABLE_SINCE = {
   collections: 4,
   collection_fields: 4,
   collection_entries: 4,
+  pings: 11,
 };
 
 function knows(table, field, protocol) {

@@ -15,24 +15,24 @@ import 'package:todo_widget/ui/parked_review.dart';
 const _stamp = '2026-08-11T09:00:00.000Z';
 
 ParkedGroup shelf(String uuid, String title) => ParkedGroup(
-      uuid: uuid,
-      workspaceUuid: 'ws',
-      title: title,
-      // Far enough out that nothing here is review-due: an overdue group opens
-      // itself, and these tests are about what a *closed* shelf can do.
-      reviewEveryDays: 3650,
-      createdAt: _stamp,
-      updatedAt: _stamp,
-    );
+  uuid: uuid,
+  workspaceUuid: 'ws',
+  title: title,
+  // Far enough out that nothing here is review-due: an overdue group opens
+  // itself, and these tests are about what a *closed* shelf can do.
+  reviewEveryDays: 3650,
+  createdAt: _stamp,
+  updatedAt: _stamp,
+);
 
 Task task(String uuid, String text, {String? groupUuid}) => Task(
-      uuid: uuid,
-      workspaceUuid: 'ws',
-      text: text,
-      groupUuid: groupUuid,
-      createdAt: _stamp,
-      updatedAt: _stamp,
-    );
+  uuid: uuid,
+  workspaceUuid: 'ws',
+  text: text,
+  groupUuid: groupUuid,
+  createdAt: _stamp,
+  updatedAt: _stamp,
+);
 
 /// What the panel asked the shell to do.
 class Calls {
@@ -55,6 +55,7 @@ Future<void> pumpPanel(
   required Calls calls,
   Task? draggable,
   bool droppable = true,
+  String? reviewOnOpen,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -77,6 +78,7 @@ Future<void> pumpPanel(
             ),
             Expanded(
               child: ParkedPanel(
+                reviewOnOpen: reviewOnOpen,
                 groups: groups,
                 parked: parked,
                 accent: const Color(0xFF6C8CFF),
@@ -93,7 +95,7 @@ Future<void> pumpPanel(
                 onEditTask: (t) async => calls.edited.add(t.uuid),
                 onPark: droppable
                     ? (g, t) async =>
-                        calls.parked.add((group: g.uuid, task: t.uuid))
+                          calls.parked.add((group: g.uuid, task: t.uuid))
                     : null,
               ),
             ),
@@ -136,10 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Activate this group?'), findsOneWidget);
-      expect(
-        find.textContaining('All 2 todos in "Backlog"'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('All 2 todos in "Backlog"'), findsOneWidget);
       expect(calls.activated, isEmpty, reason: 'nothing has happened yet');
     });
 
@@ -194,16 +193,14 @@ void main() {
       await tester.tap(activateButton());
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('The one todo in "Backlog"'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('The one todo in "Backlog"'), findsOneWidget);
     });
   });
 
   group('dragging a task onto a shelf', () {
-    testWidgets('dropping on a closed group parks it there and opens it',
-        (tester) async {
+    testWidgets('dropping on a closed group parks it there and opens it', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -232,8 +229,9 @@ void main() {
       expect(find.text('Add to Backlog'), findsOneWidget);
     });
 
-    testWidgets('the right shelf gets it when there are several',
-        (tester) async {
+    testWidgets('the right shelf gets it when there are several', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -243,8 +241,9 @@ void main() {
         draggable: task('t1', 'rewrite the importer'),
       );
 
-      final drag =
-          await tester.startGesture(tester.getCenter(find.text('rewrite the importer')));
+      final drag = await tester.startGesture(
+        tester.getCenter(find.text('rewrite the importer')),
+      );
       await drag.moveTo(tester.getCenter(find.text('Someday')));
       await tester.pump();
       await drag.up();
@@ -255,8 +254,9 @@ void main() {
 
     // No list beside the panel means nothing to drag from, so the target does
     // not exist rather than sitting there inert.
-    testWidgets('with no list beside it there is no drop target',
-        (tester) async {
+    testWidgets('with no list beside it there is no drop target', (
+      tester,
+    ) async {
       await pumpPanel(
         tester,
         groups: [shelf('g1', 'Backlog')],
@@ -269,8 +269,9 @@ void main() {
   });
 
   group('adding straight to a shelf', () {
-    testWidgets('the field is on the open shelf and only on the open one',
-        (tester) async {
+    testWidgets('the field is on the open shelf and only on the open one', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -290,8 +291,9 @@ void main() {
       expect(find.text('Add to Someday'), findsNothing);
     });
 
-    testWidgets('submitting adds to that shelf and keeps the caret',
-        (tester) async {
+    testWidgets('submitting adds to that shelf and keeps the caret', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -321,8 +323,9 @@ void main() {
   });
 
   group('adding to a closed shelf', () {
-    testWidgets('the ＋ brings up the line without opening the shelf',
-        (tester) async {
+    testWidgets('the ＋ brings up the line without opening the shelf', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -354,8 +357,9 @@ void main() {
       expect(find.byType(TextField), findsNothing);
     });
 
-    testWidgets('on an open shelf it puts the caret in the line',
-        (tester) async {
+    testWidgets('on an open shelf it puts the caret in the line', (
+      tester,
+    ) async {
       final calls = Calls();
       await pumpPanel(
         tester,
@@ -391,6 +395,22 @@ void main() {
       await tester.tap(find.text('Review'));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('opens straight into one shelf\'s review when asked', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        groups: [shelf('g0', 'Other'), shelf('g1', 'Backlog')],
+        parked: {
+          'g1': [task('t1', 'rewrite the importer', groupUuid: 'g1')],
+        },
+        calls: Calls(),
+        reviewOnOpen: 'g1',
+      );
+      expect(find.text('Review: Backlog'), findsOneWidget);
+      expect(find.text('rewrite the importer'), findsOneWidget);
+    });
 
     testWidgets('walks the shelf one task at a time', (tester) async {
       final calls = Calls();
@@ -485,8 +505,9 @@ void main() {
       expect(calls.reviewed, ['g1']);
     });
 
-    testWidgets('leaving early keeps the decisions and not the clock',
-        (tester) async {
+    testWidgets('leaving early keeps the decisions and not the clock', (
+      tester,
+    ) async {
       final calls = Calls();
       await openReview(tester, calls);
 

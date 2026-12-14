@@ -62,6 +62,7 @@ class ParkedPanel extends StatefulWidget {
     required this.onActivateGroup,
     this.onPark,
     this.onEditTask,
+    this.reviewOnOpen,
   });
 
   /// The task's long form, the composer - opened by a tap on a shelved
@@ -70,6 +71,10 @@ class ParkedPanel extends StatefulWidget {
   final Future<void> Function(Task)? onEditTask;
 
   final List<ParkedGroup> groups;
+
+  /// A shelf to open straight into the review of - the overdue list's
+  /// Review row. Read once, when the panel is built.
+  final String? reviewOnOpen;
   final Map<String, List<Task>> parked;
   final Color accent;
 
@@ -131,6 +136,17 @@ class _ParkedPanelState extends State<ParkedPanel>
   /// it to close the whole panel - the same rung-by-rung ladder the journal
   /// walks, and for the same reason.
   final _paneFocus = FocusNode(debugLabel: 'parked pane');
+
+  @override
+  void initState() {
+    super.initState();
+    for (final g in widget.groups) {
+      if (g.uuid == widget.reviewOnOpen) {
+        _reviewing = g;
+        _queue = List.of(widget.parked[g.uuid] ?? const <Task>[]);
+      }
+    }
+  }
 
   @override
   void dispose() {

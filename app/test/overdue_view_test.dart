@@ -71,6 +71,38 @@ void main() {
     },
   );
 
+  test(
+    'a shelf whose review is due is overdue, until it is reviewed',
+    () async {
+      final s = await freshState();
+      final ws = s.currentWorkspace!.uuid;
+      final shelf = (await s.saveGroup(title: 'Later', reviewEveryDays: 7))!;
+      await s.saveGroup(title: 'Empty', reviewEveryDays: 7);
+      await s.addTask('someday');
+      await s.parkTask(s.tasks.single, shelf.uuid);
+
+      await s.refreshOverdue(now: now.add(const Duration(days: 3)));
+      expect(s.overdueReviews, isEmpty, reason: 'not due yet');
+
+      final later = now.add(const Duration(days: 9));
+      await s.refreshOverdue(now: later);
+      expect(
+        [for (final g in s.overdueReviews) g.title],
+        ['Later'],
+        reason: 'an empty shelf asks for no review, as its reminder does not',
+      );
+      expect(s.overdueCounts[ws], 1);
+      expect(s.overdueTotal, 1);
+
+      // Reviewed now, so not due again for another week.
+      await s.markGroupReviewed(s.overdueReviews.single);
+      await s.refreshOverdue(now: now.add(const Duration(days: 1)));
+      expect(s.overdueReviews, isEmpty);
+      expect(s.overdueTotal, 0);
+      await s.store.close();
+    },
+  );
+
   test('opened like home, and left the way home is', () async {
     final s = await freshState();
     await s.openHome();
@@ -96,10 +128,17 @@ void main() {
       updatedAt: '2026-11-01T10:00:00.000+01:00',
     );
 
-    Widget view(List<Task> tasks, List<String> opened) => MaterialApp(
+    Widget view(
+      List<Task> tasks,
+      List<String> opened, {
+      List<ParkedGroup> reviews = const [],
+      ValueChanged<ParkedGroup>? onReview,
+    }) => MaterialApp(
       home: Scaffold(
         body: OverdueView(
           tasks: tasks,
+          reviews: reviews,
+          onReview: onReview,
           listOf: (uuid) => switch (uuid) {
             'w' => (name: 'Work', color: Colors.blue),
             'p' => (name: 'Work › Launch', color: Colors.blue),
@@ -142,6 +181,53 @@ void main() {
       await tester.tap(find.text('Work › Launch'));
       await tester.tap(find.text('Elsewhere'));
       expect(opened, ['p'], reason: 'a list that is gone goes nowhere');
+    });
+
+    testWidgets('a due review is a row at the top of its list', (tester) async {
+      final shelf = ParkedGroup(
+        uuid: 'g',
+        workspaceUuid: 'w',
+        title: 'Someday',
+        createdAt: '2026-10-01T10:00:00.000+01:00',
+        updatedAt: '2026-10-01T10:00:00.000+01:00',
+      );
+      final reviewed = <ParkedGroup>[];
+      await tester.pumpWidget(
+        view(
+          [task('1', 'p', 'slides'), task('2', 'w', 'report')],
+          [],
+          reviews: [shelf],
+          onReview: reviewed.add,
+        ),
+      );
+
+      expect(find.text('3'), findsOneWidget, reason: 'counted with the tasks');
+      final y = [
+        for (final t in ['Work › Launch', 'slides', 'Work', 'report'])
+          tester.getTopLeft(find.text(t)).dy,
+      ];
+      final review = tester.getTopLeft(find.textContaining('Someday')).dy;
+      expect(review, greaterThan(y[2]));
+      expect(review, lessThan(y[3]), reason: 'above the list\'s tasks');
+
+      await tester.tap(find.textContaining('Someday'));
+      expect(reviewed, [shelf]);
+    });
+
+    testWidgets('a list with only a review due still gets a section', (
+      tester,
+    ) async {
+      final shelf = ParkedGroup(
+        uuid: 'g',
+        workspaceUuid: 'w',
+        title: 'Someday',
+        createdAt: '2026-10-01T10:00:00.000+01:00',
+        updatedAt: '2026-10-01T10:00:00.000+01:00',
+      );
+      await tester.pumpWidget(view(const [], [], reviews: [shelf]));
+      expect(find.text('Work'), findsOneWidget);
+      expect(find.textContaining('Someday'), findsOneWidget);
+      expect(find.textContaining('Nothing overdue'), findsNothing);
     });
 
     testWidgets('says what lands here when nothing has', (tester) async {

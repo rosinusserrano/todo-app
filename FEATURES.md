@@ -1262,6 +1262,10 @@ at the screen gives nothing away) and its lock is **opt-in**.
   workspace's name and colour, the list holding the longest-overdue task
   first. The rows are the list's own: tick, swipe, set a reminder, move. A
   list's heading goes to that list; Esc or the arrow goes back home.
+  A shelf whose review is due (with something on it) is overdue too: it
+  counts on home, in the dock and on the list's marks, and is a *Review*
+  row at the top of its list's section that opens straight into the
+  shelf's review. Finishing the review takes it off.
 
 - **One bar, in four parts**, which touch: the **workspace**
   you are in (filled in its colour), **where** in it you are (Tasks, Notes,
@@ -1737,6 +1741,9 @@ reminders are both there now**, queued for 0.18.0.
 ## Changelog
 
 - **0.29.0** — *(in progress)*
+  - **Shelf reviews are overdue** (2026-12-14): a due review counts with
+    the overdue tasks and is a row of the overdue list that opens the
+    review (`AppState.overdueReviews`, `ParkedPanel.reviewOnOpen`).
   - **Redesign: "ink"** (2026-12-11): Co-note's look in the dark - a warm
     near-black window, Plus Jakarta Sans for text and (semibold) for
     names and titles, Geist Mono for numbers; monochrome otherwise (chalk

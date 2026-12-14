@@ -1086,6 +1086,10 @@ that many days past `created_at` with no reminder ahead (`Task.isStale`,
 `LocalStore.staleTasks`; parked and archived are quiet). A stale row blinks
 (`TaskRow.stale`, a controller only while stale) and shows its age; the
 union with due reminders counts a task once.
+**A shelf whose review is due** counts as one more (Marco, 2026-12-14):
+`AppState.overdueReviews`, from `LocalStore.dueGroupReviews` - the review
+notification's rule, so an empty shelf asks for nothing - and a finished
+review (`markGroupReviewed`, which refreshes) is what takes it off.
 The blink repeats forever, so a widget test that pumps the shell or home
 with a due reminder cannot `pumpAndSettle`.
 
@@ -1095,7 +1099,10 @@ every row those counts count, kept by `refreshOverdue` as `overdueTasks`
 above home: reached from home's `OverdueStrip` and the Home row's submenu,
 left like home (`_closeOtherViews`, `leaveHome`), Esc goes to home. Its
 rows are the shell's `TaskRow`s, and the move picker opens on the task's
-own workspace (`_moveTasks(from:)`). The Home row carries Settings as its
+own workspace (`_moveTasks(from:)`). A due review is a *Review* row at the
+top of its list's section; it opens Parked on that list already in the
+shelf's review (`_openReview`, which hands `ParkedPanel.reviewOnOpen` a
+fresh State for one build). The Home row carries Settings as its
 left-end second action, the way a workspace row carries its pen.
 
 ### Home (`app/lib/ui/home_view.dart`)

@@ -3127,8 +3127,38 @@ class _WidgetShellState extends State<WidgetShell>
     if (mounted) await _openProject(w);
   }
 
+  /// The shelf the parked panel opens into the review of, for the one build
+  /// that creates it ([_openReview]).
+  String? _reviewOnOpen;
+
+  /// The overdue list's Review row: the shelf's list, Parked, and the
+  /// shelf's review already started.
+  Future<void> _openReview(ParkedGroup g) async {
+    final w = s.workspaceByUuid(g.workspaceUuid);
+    if (w == null) return;
+    await _dockClear();
+    if (!mounted) return;
+    if (s.currentWorkspaceUuid != w.uuid) {
+      if (w.isProject) {
+        await _openProject(w);
+      } else {
+        await s.selectWorkspace(w.uuid);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _reviewOnOpen = g.uuid;
+      // A fresh State, so the panel reads it.
+      _secondaryKey = GlobalKey(debugLabel: 'secondary view');
+    });
+    _selectView(WorkspaceView.parked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reviewOnOpen = null);
+  }
+
   Widget _overdueView() => OverdueView(
     tasks: s.overdueTasks,
+    reviews: s.overdueReviews,
+    onReview: _openReview,
     onBack: _dockToHome,
     listOf: (uuid) {
       final w = s.workspaceByUuid(uuid);
@@ -3490,6 +3520,7 @@ class _WidgetShellState extends State<WidgetShell>
     }
     if (s.showParked) {
       return ParkedPanel(
+        reviewOnOpen: _reviewOnOpen,
         groups: s.groups,
         parked: s.parked,
         accent: ws,

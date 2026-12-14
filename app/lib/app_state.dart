@@ -1315,6 +1315,9 @@ class AppState extends ChangeNotifier {
   /// Stale tasks count too ([isStale], Marco 2026-11-26): a workspace's
   /// automatic overdue says a task left on the list that long is overdue, so
   /// it is said everywhere a reminder is. A task that is both counts once.
+  ///
+  /// So does a shelf whose review is due ([overdueReviews], Marco
+  /// 2026-12-14): one per shelf, on the shelf's own list.
   Map<String, int> overdueCounts = const {};
 
   /// The automatic overdue that applies on [listUuid]'s list: its own
@@ -1342,6 +1345,13 @@ class AppState extends ChangeNotifier {
   /// each once. Kept whether or not the list is open - [refreshOverdue]
   /// reads these rows anyway to count them.
   List<Task> overdueTasks = const [];
+
+  /// Shelves whose review reminder has gone off, across workspaces - what
+  /// [LocalStore.dueGroupReviews] returns, the rule the review
+  /// notification follows (only a shelf with something on it), longest
+  /// overdue first. Counted in [overdueCounts] and listed in the overdue
+  /// view; a finished review ([markGroupReviewed]) takes it off.
+  List<ParkedGroup> overdueReviews = const [];
 
   /// The overdue list owns the content area (ui/overdue_view.dart), reached
   /// from home (Marco, 2026-11-28): every overdue task in one place, so
@@ -1395,6 +1405,11 @@ class AppState extends ChangeNotifier {
     for (final t in await _store.staleTasks(days, now)) {
       count(t);
     }
+    final reviews = await _store.dueGroupReviews(now)
+      ..sort((a, b) => a.reviewRemindAt!.compareTo(b.reviewRemindAt!));
+    for (final g in reviews) {
+      next[g.workspaceUuid] = (next[g.workspaceUuid] ?? 0) + 1;
+    }
     // Longest overdue first: the one that has waited longest is the one to
     // deal with.
     final far = DateTime(9999);
@@ -1407,10 +1422,15 @@ class AppState extends ChangeNotifier {
         listEquals(
           [for (final t in rows) t.uuid],
           [for (final t in overdueTasks) t.uuid],
+        ) &&
+        listEquals(
+          [for (final g in reviews) g.uuid],
+          [for (final g in overdueReviews) g.uuid],
         );
     // The rows themselves are always the fresh ones - a title edited on an
     // overdue task changes no count.
     overdueTasks = rows;
+    overdueReviews = reviews;
     if (same) return;
     overdueCounts = next;
     if (notify) notifyListeners();

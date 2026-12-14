@@ -38,6 +38,14 @@ class ReleaseNote {
 /// Newest first.
 const kReleaseNotes = <ReleaseNote>[
   ReleaseNote(
+    id: '2026-12-14',
+    title: 'Reviews are overdue too',
+    points: [
+      'A shelf that is due for review now counts as overdue, and is in the '
+          'overdue list - tap it to start the review.',
+    ],
+  ),
+  ReleaseNote(
     id: '2026-12-12',
     title: 'A new look',
     points: [
